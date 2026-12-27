@@ -5,7 +5,7 @@ import {courses} from './race.js'
 // This module intentionally has no transport, browser, clock or rendering dependency.
 export const PROTOCOL=1, STEP=.01
 const held=['w','s','shift','a','d','left','right','up','down','follow','fire','missile']
-const edges=['q','flare','reset','tapFire','tapMissile']
+const edges=['q','flare','reset','tapFire','tapMissile','salvo']
 const validIndex=(x,n)=>Number.isInteger(x)&&x>=0&&x<n
 const fields=[...held,...edges]
 const empty=()=>({x:0,y:0})
@@ -71,7 +71,7 @@ export class FlightSession {
   const units=b.units.map(u=>({
    id:u.id,team:u.side,plane:u.pilot?.plane??null,name:u.name,
    pos:u.pos.toArray(),yaw:u.yaw,pitch:u.pitch,bank:u.bank,roll:u.roll,
-   speed:u.speed,boost:u.boost,life:u.life,maxLife:u.maxLife,dead:u.dead,immune:u.immune,
+   highG:u.highG,salvoCD:u.salvoCD,speed:u.speed,boost:u.boost,life:u.life,maxLife:u.maxLife,dead:u.dead,immune:u.immune,
    score:u.score,deaths:u.deaths
   }))
   const shots=b.shots.map(m=>({id:m.id,source:m.src.id,target:m.t?.id??null,

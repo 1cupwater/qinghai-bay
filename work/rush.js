@@ -17,7 +17,7 @@ export function lens(){
  surge*=Math.exp(-dt*3.9)
  const acceleration=afterburn*(1+surge*.81)
  const spread=(speed*5.2+acceleration*16.8+Math.max(0,ratio-223)*.013)*amount
- return {spread,intensity:amount*(.16*speed+1.02*acceleration),dolly:amount*(.42*speed+1.48*acceleration)}
+ return {spread,intensity:amount*(.16*speed+1.02*acceleration+(u.highG?.65:0)),dolly:amount*(.42*speed+1.48*acceleration)}
  }
  }
 }

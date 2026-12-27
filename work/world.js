@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {V,rng,tau,clamp,mix,Batch,glow} from './common.js'
 import skyFile from './sky.png'
-import {skyShader,tint,makeClouds,ambient,haze} from './weather.js'
+import {skyShader,tint,makeClouds,ambient,haze,blendColor,order} from './weather.js'
 
 import {ground as land,solid as crash,houses,trees,beacons,boulevard,mountains,banks} from './airspace.js'
 export {land,crash}
@@ -24,7 +24,7 @@ export function world(scene){
  }
  let shore=new T.DataTexture(data,side,side,T.RedFormat)
  shore.minFilter=shore.magFilter=T.LinearFilter;shore.needsUpdate=true
- const un={sky:{value:tex},shore:{value:shore},clock:{value:0},tone:{value:0}}
+ const un={sky:{value:tex},shore:{value:shore},clock:{value:0},tone:{value:0},nextTone:{value:0},blend:{value:0}}
  const cloudTick=makeClouds(scene,un)
  let sphere=new T.Mesh(new T.SphereGeometry(15000,36,24),new T.ShaderMaterial({side:T.BackSide,vertexShader:vert,depthWrite:false,uniforms:un,fragmentShader:skyShader}))
  sphere.frustumCulled=false;sphere.renderOrder=3;scene.add(sphere)
@@ -52,7 +52,7 @@ export function world(scene){
  float beam=exp(-sun*8.2);
  float spark=smoothstep(.735,.78,ripple);
  col+=vec3(.48,.44,.45)*spark;
- col+=(tone>1.5?vec3(.65,.65,.65):vec3(.85,.38,.14))*beam*(.14+fres+max(0.,ripple-.38)*3.);
+ col+=mix(vec3(.85,.38,.14),vec3(.65),weight(2.)+weight(3.))*beam*(.14+fres+max(0.,ripple-.38)*3.);
  col+=vec3(1.,.78,.35)*smoothstep(.63,.70,ripple+.16*beam)*exp(-sun*10.)*2.;
  col=mix(col,vec3(.98,.64,.64),smoothstep(1700.,9200.,d));
  gl_FragColor=vec4(waterGrade(col),1.);
@@ -221,8 +221,10 @@ export function world(scene){
  let last=-1
  return (cam,t,tone=0)=>{
  if(tone!==last){
- for(let o of terrainMeshes)o.material.color.setHex(ambient[tone])
- scene.fog.color.setHex(haze[tone]);un.tone.value=tone;last=tone
+ for(let o of terrainMeshes)blendColor(o.material.color,ambient,tone)
+ blendColor(scene.fog.color,haze,tone)
+ const i=Math.floor(tone)%4
+ un.tone.value=order[i];un.nextTone.value=order[i+1];un.blend.value=tone%1;last=tone
  }
  cloudTick(cam,t,tone);sphere.position.copy(cam.position);un.clock.value=t
  }

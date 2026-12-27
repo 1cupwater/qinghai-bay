@@ -4,7 +4,7 @@
   "description": "晴海湾 | QINGHAI BAY",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node physics.cjs && node simtest.cjs && node racetest.cjs && node goldtest.cjs && node sessiontest.cjs"
+    "test": "node physics.cjs && node simtest.cjs && node racetest.cjs && node goldtest.cjs && node sessiontest.cjs && node combat.test.mjs"
   },
   "keywords": [],
   "author": "",

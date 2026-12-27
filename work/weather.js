@@ -1,12 +1,26 @@
 import * as T from 'three'
 import {V,rng,tau} from './common.js'
 import {banks,mist} from './airspace.js'
-export const skies=['橘色落日','粉紫晚霞','盛夏晴空','初夜星海']
+export const skies=['橘色落日','粉紫晚霞','盛夏晴空','初夜星海','动态昼夜']
+// Phase order differs from the original menu order. Smooth once for CPU and GPU.
+export const order=[2,0,1,3,2]
+export function skyPhase(mode,time){
+ if(mode!==4)return order.indexOf(mode)
+ const phase=(time%180)/45,i=Math.floor(phase),f=phase-i
+ return i+f*f*(3-2*f)
+}
+const nextColor=new T.Color()
+export function blendColor(out,palette,phase){
+ const i=Math.floor(phase)%4
+ return out.setHex(palette[order[i]]).lerp(nextColor.setHex(palette[order[i+1]]),phase%1)
+}
 export const ambient=[0xffffff,0xe7c9f4,0xfffcff,0x6c72a8]
 export const haze=[0xc498ae,0xd399be,0x97c2e4,0x394779]
 export const tint=`
 uniform float tone;
-vec3 grade(vec3 c){
+uniform float nextTone;
+uniform float blend;
+vec3 skyAt(vec3 c,float tone){
  if(tone<.5) return c;
  float Y=dot(c,vec3(.27,.6,.13));
  if(tone<1.5)return mix(vec3(.19,.20,.49),vec3(1.22,.55,.73),c.r*.75+Y*.25)+vec3(.05,.35,.25)*pow(Y,4.)+vec3(0.,0.,.24)*(c.b-c.r);
@@ -17,11 +31,16 @@ vec3 grade(vec3 c){
  }
  return vec3(.024,.042,.13)+vec3(.086,.148,.26)*Y+vec3(.26,.12,.12)*pow(c.r,5.);
 }
-vec3 waterGrade(vec3 c){
+vec3 seaAt(vec3 c,float tone){
  if(tone<.5)return c;
  if(tone<1.5)return c*vec3(1.22,.8,1.13)+vec3(.015,.0,.064);
  if(tone<2.5)return c*vec3(.68,1.28,1.48)+vec3(.0,.10,.07);
  return c*vec3(.26,.31,.51);
+}
+vec3 grade(vec3 c){return mix(skyAt(c,tone),skyAt(c,nextTone),blend);}
+vec3 waterGrade(vec3 c){return mix(seaAt(c,tone),seaAt(c,nextTone),blend);}
+float weight(float index){
+ return mix(1.-step(.5,abs(tone-index)),1.-step(.5,abs(nextTone-index)),blend);
 }
 `
 export const skyShader=tint+`
@@ -47,13 +66,13 @@ void main(){
  col=mix(vec3(.96,.67,.65),col,smoothstep(-.08,.03,e));
  col=grade(col);
  float disk=length(D-normalize(vec3(-.490,.12,-.865)));
- if(tone>.5&&tone<1.5){
- col+=vec3(.96,.55,.24)*(.65*exp(-disk*10.)+.93*(1.-smoothstep(.033,.038,disk)));
+ {
+ col+=weight(1.)*vec3(.96,.55,.24)*(.65*exp(-disk*10.)+.93*(1.-smoothstep(.033,.038,disk)));
  }
- if(tone>1.5&&tone<2.5)col+=vec3(.3)*exp(-disk*12.);
- if(tone>2.5){
- col+=vec3(.81,.88,.99)*(1.16*(1.-smoothstep(.029,.031,disk))+.16*exp(-disk*13.));
- col+=(stars(D,76.)+stars(D,53.)*.54)*smoothstep(.01,.21,e)*vec3(1.,.96,.88);
+ col+=weight(2.)*vec3(.3)*exp(-disk*12.);
+ if(weight(3.)>0.){
+ col+=weight(3.)*vec3(.81,.88,.99)*(1.16*(1.-smoothstep(.029,.031,disk))+.16*exp(-disk*13.));
+ col+=weight(3.)*(stars(D,76.)+stars(D,53.)*.54)*smoothstep(.01,.21,e)*vec3(1.,.96,.88);
  }
  gl_FragColor=vec4(col,1.);
 }`
@@ -124,7 +143,7 @@ export function makeClouds(scene,uniforms){
  if(!m.visible)continue
  m.lookAt(cam.position.x,m.position.y+(cam.position.y-m.position.y)*.42,cam.position.z)
  }
- if(lastTone!==tone){lastTone=tone;overlay.style.background=['#ffd7da','#efc3ed','#ebf5ff','#8793c0'][tone]}
+ if(lastTone!==tone){lastTone=tone;overlay.style.background=blendColor(new T.Color(),[0xffd7da,0xefc3ed,0xebf5ff,0x8793c0],tone).getStyle()}
  const alpha=.61*mist(cam.position)
  if(alpha!==lastAlpha){lastAlpha=alpha;overlay.style.opacity=String(alpha)}
  }

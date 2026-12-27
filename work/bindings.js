@@ -2,7 +2,7 @@ import {library,beginSongs,saveSongs,resetSongs} from './jukebox.js'
 // The simulation receives logical actions only. Bindings live on this device.
 const groups=[
  [['ArrowUp','抬头'],['ArrowDown','俯冲'],['ArrowLeft','左转'],['ArrowRight','右转'],['KeyW','加速'],['KeyS','减速'],['KeyA','左滚转'],['KeyD','右滚转'],['ShiftLeft','加力'],['KeyR','追击 / 领航']],
- [['KeyJ','航炮'],['KeyK','导弹'],['KeyQ','切换目标'],['Space','干扰弹'],['KeyB','回到上一门'],['KeyG','计时赛影子']],
+ [['KeyJ','航炮'],['KeyK','导弹'],['Salvo','4AAM 齐射'],['KeyQ','切换目标'],['Space','干扰弹'],['KeyB','回到上一门'],['KeyG','计时赛影子']],
  [['KeyC','切换镜头'],['AltLeft','按住环视'],['KeyL','捕获鼠标'],['KeyP','隐藏界面'],['KeyV','定格摄影'],['KeyX','保存照片'],['KeyT','切换天空'],['KeyF','全屏'],['KeyM','总静音'],['KeyN','配乐开关'],['KeyH','键位提示']]
 ]
 const names=Object.fromEntries(groups.flat())
@@ -19,6 +19,7 @@ export const normalize=c=>({ShiftFallback:'ShiftLeft',ShiftRight:'ShiftLeft',Alt
 const standard=Object.fromEntries(Object.keys(names).map(a=>[a,[a]]))
 standard.KeyJ=['Mouse0','KeyJ'];standard.KeyK=['Mouse2','KeyK']
 // KeyF is the stable action id in saved layouts. Its physical key is configurable.
+standard.Salvo=['KeyU','Mouse1']
 standard.KeyF=['KeyO']
 standard.ShiftLeft=['ShiftLeft','KeyZ']
 const direct={...standard,ArrowUp:['KeyW'],ArrowDown:['KeyS'],ArrowLeft:['KeyA'],ArrowRight:['KeyD'],KeyA:['KeyQ'],KeyD:['KeyE'],KeyQ:['Tab'],KeyW:['ArrowUp'],KeyS:['ArrowDown'],KeyJ:['KeyJ','Mouse0'],KeyK:['KeyK','Mouse2']}
@@ -43,6 +44,10 @@ function load(){
  v.map.KeyF=[next]
  }
  v.layoutVersion=initial.layoutVersion
+ }
+ if(!v.map.Salvo){
+ const taken=new Set(Object.values(v.map).flat())
+ v.map.Salvo=['KeyU','Mouse1','KeyY','KeyI','Home','End',...Array.from('0123456789',d=>'Digit'+d)].filter(c=>!taken.has(c)).slice(0,2)
  }
  // Upgrade untouched v2 default (classic mouse layout) to the new WASD default.
  if(v.layoutVersion<3){

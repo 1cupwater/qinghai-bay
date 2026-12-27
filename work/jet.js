@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {V,tau,Batch,glow,mix} from './common.js'
-import {ambient} from './weather.js'
+import {ambient,blendColor} from './weather.js'
 function planeShade(b,player){
  const o=b.mesh()
  o.geometry.computeVertexNormals()
@@ -156,7 +156,7 @@ export function jet(player,color=0xdf2725,spec=null){
  model.add(num)}
  }
  model.burn=(amount,t,tone=0)=>{
- if(player)skin.material.uniforms.skyTint.value.setHex(ambient[tone])
+ if(player)blendColor(skin.material.uniforms.skyTint.value,ambient,tone)
  let f=3.67+amount*4.26+.28*Math.sin(t*68);for(let [fl,h] of fires){fl.material.uniforms.thrust.value=amount;h.material.color.setRGB(1-amount*.8,.16+amount*.46,.02+amount*.98);fl.scale.y=f;fl.position.z=5.58+f*.5;h.scale.setScalar(2.14+f*.195)}}
  return model
 }

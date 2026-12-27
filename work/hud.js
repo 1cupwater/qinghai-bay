@@ -4,6 +4,7 @@ import {gunLead} from './sim.js'
 import {raceHUD} from './courseview.js'
 export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  let u=b.me,target=b.local.target,sc=clamp(Math.min(W/1440,H/810),.62,1.8)
+ const locks=b.salvoTargets(u)
  g.save();g.scale(sc,sc);W/=sc;H/=sc
  let x=W/2,y=H/2,w='#fff9f2',orange='#ffab42',red='#ff5847',ally='#61edfa'
  g.shadowColor=fine?'#0b1031ad':'#0b103199';g.shadowBlur=fine?5:0;g.shadowOffsetY=1.5;g.lineJoin='round'
@@ -59,6 +60,10 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  const ex=x+Math.cos(dir)*H*.295,ey=y+Math.sin(dir)*H*.295
  text((local.z>0?'后方  ':'')+Math.round(D)+' m',ex,ey+29,14)
  }continue
+ }
+ if(locks.includes(v)){
+ g.save();g.strokeStyle='#78fff1';g.lineWidth=2
+ g.strokeRect(px-14,py-14,28,28);g.restore()
  }
  if(!focus){ring(px,py,6,color,2);if(D<950)text(v.name,px,py-18,13,color);continue}
  let r=clamp(21+4800/D,23,57)
@@ -122,7 +127,7 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  let a=W-44
  text(Math.round(u.speed*3.6),a-79,H-126,52,w,'right',true);text('KM/H',a,H-116,20,w,'right',true)
  const turboColor='#86f3ff'
- const thrustInfo=u.boostBlock==='brake'?'松开 '+key('KeyS')+' 再加力':u.boostBlock==='guide'?'松开 '+key('KeyR')+' 再加力':u.boostBlock==='empty'?'加力恢复中':u.thrust?'加力中  '+Math.ceil(u.energy*100)+'%':''
+ const thrustInfo=u.highG?'高 G 急转':u.boostBlock==='brake'?'松开 '+key('KeyS')+' 再加力':u.boostBlock==='guide'?'松开 '+key('KeyR')+' 再加力':u.boostBlock==='empty'?'加力恢复中':u.thrust?'加力中  '+Math.ceil(u.energy*100)+'%':''
  bar(a-203,H-92,203,u.energy,u.heatLock?red:u.thrust?turboColor:orange,u.thrust?7:5)
  if(thrustInfo){
  g.save()
@@ -146,6 +151,7 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  bar(a-203,H-48,203,u.life/u.maxLife,u.life>u.maxLife*.35?w:red)
  let remain=time=>(Math.ceil(time*10)/10).toFixed(1)+'s'
  if(b.unlimited)text('∞  无限航炮',41,107,16,'#ffe19d','left')
+ text('4AAM  '+key('Salvo')+'  '+(u.salvoCD?remain(u.salvoCD):'锁定 '+locks.length+'/4'),x,H-21,15,'#78fff1')
  text('导弹   '+(u.ms?remain(u.ms):b.local.lock>=1?'已锁定':'就绪')+'       /       干扰弹   '+(u.flare?remain(u.flare):'就绪'),x,H-46,17)
  }
  if(b.local.flash>0){let fade=g.createRadialGradient(x,y,H*.31,x,y,W*.56);fade.addColorStop(0,'rgba(182,12,1,0)');fade.addColorStop(1,'rgba(255,48,10,'+b.local.flash+')');g.fillStyle=fade;g.fillRect(0,0,W,H)}

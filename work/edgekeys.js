@@ -6,7 +6,7 @@ const flight=[
  ['抬头 / 俯冲','ArrowUp','ArrowDown'],['左右转向','ArrowLeft','ArrowRight'],
  ['加速 / 减速','KeyW','KeyS'],['左右滚转','KeyA','KeyD'],['加力','ShiftLeft'],['按住环视','AltLeft']
 ]
-const combat=[['航炮','KeyJ'],['锁定导弹','KeyK'],['切换目标','KeyQ'],['按住追击','KeyR'],['干扰弹','Space']]
+const combat=[['航炮','KeyJ'],['锁定导弹','KeyK'],['4AAM 齐射','Salvo'],['切换目标','KeyQ'],['按住追击','KeyR'],['干扰弹','Space']]
 const touring=[['切换镜头','KeyC'],['切换天空','KeyT'],['定格摄影','KeyV'],['隐藏仪表','KeyP'],['捕获鼠标','KeyL']]
 const race=[['按住领航','KeyR'],['回上一门','KeyB'],['最佳影子','KeyG'],['切换镜头','KeyC'],['隐藏仪表','KeyP']]
 let lastMap,lastMode,lastBest

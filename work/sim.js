@@ -60,7 +60,7 @@ export class Battle{
  if(this.duel&&start)p.set(0,340,i?-1120:1120)
  p.y=Math.max(p.y,land(p.x,p.z)+125)
  let h=this.duel&&start?(i?Math.PI:0):intro&&i<=1?0:wrap(-a)
- Object.assign(u,{yaw:h,pitch:0,roll:0,bank:0,speed:170,maxLife:this.capacityHP(u),life:this.capacityHP(u),thrust:false,boostBlock:'',dead:0,loss:null,attacker:null,escape:0,lastThreat:null,rethink:0,breakTime:0,seek:0,heatLock:false,streak:0,turnSpeed:0,climbSpeed:0,immune:start?0:2,energy:1,hot:0,cool:0,gun:0,ms:start&&!u.pilot?4:0,flare:0,boost:0,enemy:null,think:0})
+ Object.assign(u,{yaw:h,pitch:0,roll:0,bank:0,speed:170,maxLife:this.capacityHP(u),life:this.capacityHP(u),thrust:false,boostBlock:'',dead:0,loss:null,attacker:null,escape:0,lastThreat:null,rethink:0,breakTime:0,seek:0,heatLock:false,streak:0,turnSpeed:0,climbSpeed:0,immune:start?0:2,highG:false,gBurst:0,gRest:0,salvoCD:0,energy:1,hot:0,cool:0,gun:0,ms:start&&!u.pilot?4:0,flare:0,boost:0,enemy:null,think:0})
  u.pos.copy(p);u.d.copy(face(h,0))
  if(u.pilot)Object.assign(u.pilot,{assist:1,dry:false,lock:0,target:null,combo:0,manual:0,
  blocked:false,reacquire:0,sight:0,tracking:false,released:true,threat:null,warning:0,pullUp:false})
@@ -113,10 +113,17 @@ export class Battle{
  }
  }
  total(u){return this.units.reduce((a,b)=>a+(b.side===u.side?b.score:0),0)}
- fire(u,t,missile){
+ salvoTargets(u){
+ if(this.free||u.dead||u.salvoCD>0||mist(u.pos)>.4)return []
+ return this.rivals(u).filter(v=>!v.immune&&this.distance(u,v)<1990&&
+ v.pos.clone().sub(u.pos).normalize().dot(u.d)>.91&&mist(v.pos)<=.4&&!shadowed(u.pos,v.pos))
+ .sort((a,b)=>this.distance(u,a)-this.distance(u,b)||a.id-b.id).slice(0,4)
+ }
+ fire(u,t,missile,salvo=false){
  let v=u.d.clone(),bot=!u.pilot;if(u.immune>0)u.immune=0
  if(!bot&&!missile)u.pilot.shotCount++
- if(missile){u.ms=bot?11+this.r()*5-this.level*1.74:u.pilot.spec.cd;if(!bot)this.fx('launch',u.pos,u.id)}
+ if(salvo)v.lerp(t.pos.clone().sub(u.pos).normalize(),.55).normalize()
+ else if(missile){u.ms=bot?11+this.r()*5-this.level*1.74:u.pilot.spec.cd;if(!bot)this.fx('launch',u.pos,u.id)}
  else{
  u.gun=bot?(.221-.027*this.level):.075;if(!this.unlimited){u.hot+=bot?.065:[.065,.084,.099][this.level];if(u.hot>=1)u.cool=1.55}
  if(t&&!t.dead){
@@ -128,7 +135,7 @@ export class Battle{
  let s=bot?.035-.008*this.level:.004;v.x+=(this.r()-.5)*s;v.y+=(this.r()-.5)*s;v.normalize()
  if(!bot)this.fx('gun',u.pos,u.id)
  }
- this.shots.push({id:this.nextShot++,src:u,t:missile?t:null,pos:u.pos.clone().addScaledVector(u.d,10),d:v,m:missile,ttl:missile?5:1.45,speed:missile?365:940})
+ this.shots.push({id:this.nextShot++,src:u,t:missile?t:null,pos:u.pos.clone().addScaledVector(u.d,10),d:v,m:missile,salvo,ttl:missile?5:1.45,speed:missile?365:940})
  }
  decoy(u){
  u.flare=u.pilot?5:14;this.fx('flare',u.pos)
@@ -164,7 +171,13 @@ export class Battle{
  let y=clamp((k.y||0)+(k.up?1:0)-(k.down?1:0),-1,1)
  let twist=(k.d?1:0)-(k.a?1:0)
  if(twist)u.roll=wrap(u.roll-twist*4.85*dt);else u.roll*=Math.exp(-5.8*dt)
- let speed=clamp(1.56+(173-u.speed)*.0045,1,1.98)*pilot.spec.turn
+ const hardTurn=brake&&!k.follow&&Math.max(Math.abs(x),Math.abs(y))>=.75
+ if(hardTurn&&!u.gRest&&u.energy>=.22){
+ u.gBurst=.65;u.gRest=2.4;u.energy-=.2
+ }
+ if(!hardTurn)u.gBurst=0
+ u.highG=u.gBurst>0
+ let speed=(u.highG?1.62:1)*clamp(1.56+(173-u.speed)*.0045,1,1.98)*pilot.spec.turn
  pilot.tracking=!!(t&&k.follow&&!pilot.dry)
  if(pilot.tracking){
  pilot.assist=Math.max(0,pilot.assist-dt/this.helpTime)
@@ -196,6 +209,13 @@ export class Battle{
  if(u.pos.y>1750)u.pitch=Math.min(u.pitch,1.46-(u.pos.y-1750)*.008)
  u.d.copy(face(u.yaw,u.pitch))
  if(this.race)return
+ if(k.salvo){
+ const targets=this.salvoTargets(u)
+ if(targets.length){
+ for(const v of targets)this.fire(u,v,true,true)
+ u.salvoCD=11;this.fx('launch',u.pos,u.id)
+ }
+ }
  let prev=pilot.lock
  pilot.sight-=dt
  if(t&&pilot.sight<=0){
@@ -294,7 +314,7 @@ export class Battle{
  p.incoming=false;p.closest=Infinity
  }
  if(u.dead>0){u.dead-=dt;if(u.dead<=0)this.spawn(u);continue}
- for(let key of ['immune','flare','ms','gun','cool'])u[key]=Math.max(0,u[key]-dt)
+ for(let key of ['immune','flare','salvoCD','gRest','gBurst','ms','gun','cool'])u[key]=Math.max(0,u[key]-dt)
  u.hot=Math.max(0,u.hot-dt*(u.cool>0?.75:.29))
  if(u.pilot)this.player(u,dt,seats[u.id]||{});else this.brain(u,dt)
  let r=Math.hypot(u.pos.x,u.pos.z)
@@ -332,7 +352,7 @@ export class Battle{
  const shooter=b.src.pilot
  if(sep<(b.m?27:shooter?[17,14,12][this.level]:10)){
  if(shooter&&!b.m)shooter.hits++
- const damage=shooter?Math.round((b.m?65:[14,12,11][this.level])*shooter.spec.gun)
+ const damage=shooter?Math.round((b.m?(b.salvo?65*.65:65):[14,12,11][this.level])*shooter.spec.gun)
                       :(b.m?34+5*this.level:5+this.level)
  if(b.m&&shooter)this.fx('detonate',u.pos,b.src.id)
  this.damage(u,damage,b.src);this.fx('spark',u.pos);b.ttl=0;if(this.duel&&this.over)return;break

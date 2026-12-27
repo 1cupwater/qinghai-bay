@@ -12,7 +12,7 @@ import {jet} from './jet.js'
 import {impactView,impactCamera} from './impacts.js'
 import {world,land} from './world.js'
 import {paint} from './hud.js'
-import {skies} from './weather.js'
+import {skies,skyPhase} from './weather.js'
 import {fleet} from './fleet.js'
 import {courses,bestRun,stamp} from './race.js'
 import {courseView} from './courseview.js'
@@ -21,7 +21,7 @@ function createMatch(options){
  session=new FlightSession(options,fx);sequence=0
  return session.battle
 }
-let tone=0,difficulty=1,plane=0,route=0
+let tone=4,difficulty=1,plane=0,route=0
 const ranks=['休闲','标准','王牌']
 document.getElementById('level').onclick=()=>{
  difficulty=(difficulty+1)%3
@@ -31,6 +31,7 @@ function weather(){
  dirty=true;tone=(tone+1)%skies.length
  el('tone').innerText=skies[tone]
 }
+document.getElementById('tone').innerText=skies[tone]
 document.getElementById('skies').onclick=weather
 const el=id=>document.getElementById(id),screen=el('screen'),hud=el('hud'),g=hud.getContext('2d')
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(59,1,.32,19000)
@@ -473,7 +474,7 @@ function show(s){
  ['加速 · 减速 · 加力',['KeyW','KeyS','ShiftLeft'].map(keysFor).join('　')],
  ['左右滚转 · 切换目标',key('KeyA')+' / '+key('KeyD')+'　 '+key('KeyQ')],
  ['辅助追击 · 鼠标捕获','按住 '+key('KeyR')+'　'+key('KeyL')],
- ['航炮 · 锁定后发射导弹',keysFor('KeyJ')+'　'+keysFor('KeyK')],
+ ['航炮 · 导弹 · 齐射',keysFor('KeyJ')+'　'+keysFor('KeyK')+'　'+keysFor('Salvo')],
  ['干扰弹 · 切换镜头',key('Space')+'　'+key('KeyC')],
  ['环视 · 隐藏界面 · 键位提示 · 暂停','按住 '+key('AltLeft')+'　'+key('KeyP')+'　'+key('KeyH')+'　Esc'],
  ['计时领航 · 回退 · 影子','按住 '+['KeyR','KeyB','KeyG'].map(key).join('　')],
@@ -538,7 +539,7 @@ function press(e,physical){
  if(state==='play'){held.set(physical,a);light(physical,true,held)}
  if(keys[a])return
  if(a.startsWith('Arrow'))mx=my=0
- if(!online&&a==='KeyT'&&(state==='play'||state==='menu'))weather()
+ if(a==='KeyT'&&(state==='play'||state==='menu'))weather()
 
  if(a==='KeyN')el('music').click()
  if(a==='KeyM')el('sound').click()
@@ -563,6 +564,7 @@ function press(e,physical){
  if(a==='KeyQ')k.q=true
  if(a==='KeyJ')k.tapFire=true
  if(a==='KeyK')k.tapMissile=true
+ if(a==='Salvo')k.salvo=true
  if(a==='KeyP')photo=!photo
  if(a==='KeyC')view=(view+1)%3
  if(a==='Space')k.flare=true
@@ -634,7 +636,7 @@ function fly(dt){
  if(lockActive&&!keys.AltLeft&&performance.now()-older>140){mx*=Math.exp(-dt*2.48);my*=Math.exp(-dt*2.48)}
  let deadzone=v=>Math.sign(v)*Math.pow(clamp((Math.abs(v)-.03)*1.53,0,1),1.26)
  Object.assign(k,{x:keys.AltLeft?0:deadzone(mx),y:keys.AltLeft?0:deadzone(my)*(prefs.invert?-1:1),w:keys.KeyW,s:keys.KeyS,shift:!!keys.ShiftLeft||tapBoost>0,a:keys.KeyA,d:keys.KeyD,left:keys.ArrowLeft,right:keys.ArrowRight,up:keys.ArrowUp,down:keys.ArrowDown})
- const input={...k,follow:keys.KeyR,fire:keys.KeyJ,missile:keys.KeyK}
+ const input={...k,follow:keys.KeyR,fire:keys.KeyJ,missile:keys.KeyK,salvo:k.salvo||!!keys.Salvo}
  // A short press survives keyup between browser frames. Braking still wins.
  tapBoost=Math.max(0,tapBoost-dt)
  let wasDead=battle.me.dead
@@ -642,7 +644,7 @@ function fly(dt){
  if(online){room.input(frame);room.apply(battle,fx)}
  else{session.submit(0,frame);session.advance(dt)}
  if(battle.me.dead||battle.me.boostBlock||battle.race?.count>0)tapBoost=0
- k.reset=k.q=k.flare=k.tapFire=k.tapMissile=false
+ k.reset=k.q=k.flare=k.tapFire=k.tapMissile=k.salvo=false
  if(wasDead&&!battle.me.dead){cameraLens.reset();weapons.reset();mx=my=0;cameraYaw=battle.me.yaw;cameraPitch=battle.me.pitch}
  const pulse=battle.local.closest<=235?7:3
  if(battle.local.incoming&&Math.floor(clock*pulse)>Math.floor((clock-dt)*pulse))sound(pulse===7?1140:865,pulse===7?1140:865,.095,.165,'square')
@@ -672,6 +674,7 @@ function draw(dt){
  if(shake&&!home&&!orbitCam){cam.rotateY(shotJitter());cam.rotateX(shotJitter())}
  function shotJitter(){return (Math.random()-.5)*shake*.11*prefs.motion/100}
  const canThrust=!keys.KeyS&&!(battle.race&&keys.KeyR)&&!u.dead
+ const phase=skyPhase(tone,home?clock:battle.time)
  const rush=home?{spread:0,dolly:0,intensity:0}:cameraLens.step(u,dt,canThrust&&keys.KeyW,u.thrust&&!u.dead,prefs.zoom/100,()=>{
  if(state==='play'){burst(235,2360,.78,.72);burst(2020,380,.43,.62);sound(67,141,.4,.45,'triangle')}
  })
@@ -693,17 +696,17 @@ function draw(dt){
  o.visible=home?i===0:!!a&&!a.dead&&!!(i||view!==2||orbitCam)
  if(o.visible){
  o.position.copy(i?a.pos:pos);o.rotation.set(home?-.035:a.pitch,home?-.29:-a.yaw,i?a.bank:rot,'YXZ')
- o.burn(home?.61:a.boost,clock,tone)
+ o.burn(home?.61:a.boost,clock,phase)
  }
  if(o.visible&&!home)o.updateWorldMatrix(false,false)
  for(let j=0;j<2;j++){
  let pt=o.visible&&!home?V(j?7.45:-7.45,0,3.68).applyMatrix4(o.matrixWorld):null
  // Hidden planes have no trails.
- trail[2*i+j](pt,cam,o.visible&&!home?(i?3:1.2+Math.abs(rot)+rush.intensity*.97):0,home)
+ trail[2*i+j](pt,cam,o.visible&&!home?(i?3:1.2+Math.abs(rot)+(a.highG?2.4:0)+rush.intensity*.97):0,home)
  }}
  if(home){for(let o of shots.values())o.visible=false;for(let p of parts)p.o.visible=false}
  else effects(dt)
- tick(cam,clock,tone)
+ tick(cam,clock,phase)
  showCourse(home?null:battle.race);renderer.render(scene,cam)
  g.clearRect(0,0,W,H)
  if(state==='play'&&!orbitCam&&!u.dead&&!keys.AltLeft){
