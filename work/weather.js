@@ -65,26 +65,14 @@ void main(){
  col=mix(col,vec3(.08,.257,.627),smoothstep(.64,.906,e+.106*h));
  col=mix(vec3(.96,.67,.65),col,smoothstep(-.08,.03,e));
  col=grade(col);
- vec3 sunDir=normalize(vec3(-.490,.12,-.865));
- float disk=length(D-sunDir);
- float sunAz=max(0.,dot(normalize(D.xz+vec2(1e-5)),normalize(sunDir.xz)));
- float hor=exp(-abs(e)*10.5)*smoothstep(-.10,.02,e);
- vec3 horCol=weight(0.)*vec3(.98,.58,.36)+weight(1.)*vec3(.96,.52,.66)+weight(2.)*vec3(.70,.89,.99)+weight(3.)*vec3(.18,.24,.46);
- col+=horCol*hor*(.16+.24*pow(max(sunAz,1e-4),2.2));
- vec3 haloCol=weight(0.)*vec3(1.,.64,.30)+weight(1.)*vec3(1.,.56,.44)+weight(2.)*vec3(.98,.94,.84)+weight(3.)*vec3(.52,.66,.92);
- col+=haloCol*(.22*exp(-disk*3.1)+.09*exp(-disk*1.25));
- col+=weight(0.)*vec3(1.,.74,.42)*(.42*exp(-disk*11.)+.65*(1.-smoothstep(.029,.036,disk)));
+ float disk=length(D-normalize(vec3(-.490,.12,-.865)));
+ {
  col+=weight(1.)*vec3(.96,.55,.24)*(.65*exp(-disk*10.)+.93*(1.-smoothstep(.033,.038,disk)));
- col+=weight(2.)*vec3(.34,.32,.26)*exp(-disk*12.);
+ }
+ col+=weight(2.)*vec3(.3)*exp(-disk*12.);
  if(weight(3.)>0.){
-  float night=weight(3.);
-  col+=night*vec3(.81,.88,.99)*(1.16*(1.-smoothstep(.029,.031,disk))+.16*exp(-disk*13.));
-  float mwPlane=abs(dot(D,normalize(vec3(.58,.52,-.63))));
-  float mwBand=exp(-mwPlane*5.6)*smoothstep(.05,.34,e);
-  float mwWave=.58+.26*sin(D.x*11.+D.z*7.+1.4)+.16*cos(D.y*16.-D.x*9.);
-  float mwRift=1.-.42*exp(-mwPlane*22.)*(.5+.5*sin(D.z*13.-D.x*8.));
-  col+=night*vec3(.18,.25,.45)*mwBand*mwWave*mwRift;
-  col+=night*(stars(D,76.)+stars(D,53.)*.54+stars(D,112.)*mwBand*.45)*smoothstep(.01,.21,e)*vec3(1.,.96,.88);
+ col+=weight(3.)*vec3(.81,.88,.99)*(1.16*(1.-smoothstep(.029,.031,disk))+.16*exp(-disk*13.));
+ col+=weight(3.)*(stars(D,76.)+stars(D,53.)*.54)*smoothstep(.01,.21,e)*vec3(1.,.96,.88);
  }
  gl_FragColor=vec4(col,1.);
 }`
