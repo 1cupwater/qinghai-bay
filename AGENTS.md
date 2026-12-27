@@ -2,7 +2,7 @@
 
 ## 接手项目
 
-先读 README.md 和 HANDOFF.md。用 git status 和 git log -5 查看当前分支、未提交修改和最近完成的任务。确认本次要做的事，保留其他人的进行中修改。多人或多个助手同时开发时，每个任务用独立分支和独立工作目录，合并前同步 main。
+先读 README.md、CHANGELOG.md 和 HANDOFF.md。用 git status 和 git log -5 查看当前分支、未提交修改和最近完成的任务。确认本次要做的事，保留其他人的进行中修改。多人或多个助手同时开发时，每个任务用独立分支和独立工作目录，合并前同步 main。
 
 ## 本地开发
 
@@ -15,6 +15,6 @@
 
 ## 验证与交接
 
-根据修改内容选择 BUILD.md 中的测试。改动输入时验证左右 Shift、Z、重映射和释放。改动画质时记录浏览器、视口和画质。改动联机时运行 lantest.cjs。不能运行的测试要说明原因。
+根据修改内容选择 BUILD.md 中的测试。`npm test` 现已包含 `combat.test.mjs`（4AAM / 高 G / 昼夜 / Alt / 输入回归）与 `multimode.test.cjs`（多模式联机与队伍名额）。改动输入时验证左右 Shift、Z、Alt、重映射和释放。改动画质时记录浏览器、视口和画质。改动联机时运行 `multimode.test.cjs` 与 `lantest.cjs`。不能运行的测试要说明原因。
 
-完成后简要更新 HANDOFF.md，注明已完成内容、实际验证和待核实问题。提交前检查 diff 和未跟踪文件。提交信息写清用户能感知的变化。
+**每次改动代码后，提交前必须同步更新 `CHANGELOG.md` 和 `HANDOFF.md`**（注明已完成内容、实际验证和待核实问题；涉及联机协议、玩法或按键变更时同步更新 `SESSION.md`、`README.md` 与 `PLAY.txt`）。提交前检查 diff 和未跟踪文件。提交信息写清用户能感知的变化。

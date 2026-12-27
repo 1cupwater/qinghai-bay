@@ -37,7 +37,7 @@ npm test
 
 ## 回归测试
 
-npm test 运行物理、对局、赛道及多席位输入模拟。goldtest.cjs 用模拟的方向与油门输入给出时间参考。以下是可选的离线浏览器测试，先构建后在 work 下逐项执行。默认使用 Windows 标准安装位置的 Google Chrome。其他环境可设置 CHROME_PATH 或通过 Playwright 安装 Chromium。测试会在 work 下写入截图和测试照片，采用独立临时浏览器上下文。
+`npm test` 依次运行全部 7 组自动化测试：`physics.cjs`、`simtest.cjs`、`racetest.cjs`、`goldtest.cjs`、`sessiontest.cjs`、`combat.test.mjs` 和 `multimode.test.cjs`。它们覆盖物理、对局、赛道、计时参考线（`goldtest.cjs`）、多席位输入模拟、4AAM / 高 G / 动态昼夜 / `Alt` 与输入回归（`combat.test.mjs`），以及多模式局域网联机与队伍人数上限重平衡（`multimode.test.cjs`）。以下是可选的离线浏览器测试，先构建后在 work 下逐项执行。默认使用 Windows 标准安装位置的 Google Chrome。其他环境可设置 CHROME_PATH 或通过 Playwright 安装 Chromium。测试会在 work 下写入截图和测试照片，采用独立临时浏览器上下文。
 
 ```sh
 node rendertest.cjs
