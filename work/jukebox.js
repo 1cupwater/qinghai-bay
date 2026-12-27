@@ -2,7 +2,9 @@
 import actionMusic from './action.mp3'
 import calmMusic from './dusk.mp3'
 const slots=['action','calm']
-const defaults={action:{preset:'action',name:'破空'},calm:{preset:'calm',name:'晚霞'}}
+const actionTitle=typeof __ACTION_NAME__!=='undefined'?__ACTION_NAME__:'破空'
+const calmTitle=typeof __CALM_NAME__!=='undefined'?__CALM_NAME__:'晚霞'
+const defaults={action:{preset:'action',name:actionTitle},calm:{preset:'calm',name:calmTitle}}
 const tracks={action:actionMusic,calm:calmMusic}
 const selected=id=>current(id)||defaults[id]
 const isAmbre=name=>/\bambre(?=[^a-z]|$)/i.test(name)

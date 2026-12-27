@@ -21,10 +21,11 @@ standard.KeyJ=['Mouse0','KeyJ'];standard.KeyK=['Mouse2','KeyK']
 // KeyF is the stable action id in saved layouts. Its physical key is configurable.
 standard.KeyF=['KeyO']
 standard.ShiftLeft=['ShiftLeft','KeyZ']
-const direct={...standard,ArrowUp:['KeyW'],ArrowDown:['KeyS'],ArrowLeft:['KeyA'],ArrowRight:['KeyD'],KeyA:['KeyQ'],KeyD:['KeyE'],KeyQ:['Tab'],KeyW:['ArrowUp'],KeyS:['ArrowDown']}
-const presets=[standard,direct]
+const direct={...standard,ArrowUp:['KeyW'],ArrowDown:['KeyS'],ArrowLeft:['KeyA'],ArrowRight:['KeyD'],KeyA:['KeyQ'],KeyD:['KeyE'],KeyQ:['Tab'],KeyW:['ArrowUp'],KeyS:['ArrowDown'],KeyJ:['KeyJ','Mouse0'],KeyK:['KeyK','Mouse2']}
+const presets=[direct,standard]
 const storage='dusk.controls.v1'
-const initial={layoutVersion:2,showFPS:true,map:standard,mix:'auto',volume:32,effects:80,motion:70,zoom:85,sensitivity:100,invert:false,hints:true,unlimited:false}
+const initial={layoutVersion:3,showFPS:true,map:direct,mix:'auto',volume:32,effects:80,motion:70,zoom:85,sensitivity:100,invert:false,hints:true,unlimited:false}
+const sameMap=(a,b)=>Object.keys(names).every(k=>Array.isArray(a?.[k])&&a[k].join()===b[k].join())
 function load(){
  try{
  const v=JSON.parse(localStorage.getItem(storage)||localStorage.getItem('qinghai.public.music.v1'))
@@ -41,6 +42,11 @@ function load(){
  const next=['KeyO','Home','End','PageUp','PageDown',...Array.from('0123456789',d=>'Digit'+d),...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',k=>'Key'+k)].find(c=>!taken.has(c))
  v.map.KeyF=[next]
  }
+ v.layoutVersion=initial.layoutVersion
+ }
+ // Upgrade untouched v2 default (classic mouse layout) to the new WASD default.
+ if(v.layoutVersion<3){
+ if(sameMap(v.map,standard))v.map=JSON.parse(JSON.stringify(direct))
  v.layoutVersion=initial.layoutVersion
  }
  if(typeof v.showFPS!=='boolean')v.showFPS=initial.showFPS

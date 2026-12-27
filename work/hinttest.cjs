@@ -24,7 +24,7 @@ const {chromium}=require('playwright-core'),path=require('node:path'),{pathToFil
  await p.reload();await ready();await click('#play');await p.waitForTimeout(310);await visible(false)
  await pause();await click('#pauseSettings')
  assert.equal(await l('#hints').isChecked(),false)
- await click('#hints');await l('#layout').selectOption('1')
+ await click('#hints');await l('#layout').selectOption('0')
  await l('[data-tab]').nth(2).click();await click('[data-bind=KeyH]');await key('u')
  assert.equal(await l('#hintKey').innerText(),'U');await click('#saveSetup')
  await click('#resume');await visible(true)

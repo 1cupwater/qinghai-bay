@@ -30,10 +30,10 @@ async function test(ff){
  for(const [mode,side] of [['solo','ShiftLeft'],['team','ShiftRight']]){
  await click('[data-mode='+mode+']');await click('#play');await p.locator('#edgeKeys').waitFor()
  const before=await stats()
- await down('w');await down(side);await light();await boost();await p.waitForFunction(()=>!!window.statusHUD.fps)
+ await down('ArrowUp');await down(side);await light();await boost();await p.waitForFunction(()=>!!window.statusHUD.fps)
  console.log(name,mode,side,before.speed,'->',await stats())
  if(ff&&mode==='solo')await p.screenshot({path:'foxboost.jpg',quality:94})
- await up(side);await up('w');await light(false);await p.waitForFunction(()=>!window.statusHUD.boost)
+ await up(side);await up('ArrowUp');await light(false);await p.waitForFunction(()=>!window.statusHUD.boost)
  await modifier(true);await light();await p.waitForFunction(()=>window.statusHUD.boost)
  await modifier(false);await light(false)
  await pointer(true);await light();await p.waitForFunction(()=>window.statusHUD.boost)

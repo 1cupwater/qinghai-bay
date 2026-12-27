@@ -138,8 +138,9 @@ let audio,master,engine,gain,engineFilter,musicOn=!external
 const score=el('score')
 let track='',currentFile=null,duck=0,kick=0,side='action'
 score.onended=()=>{if(prefs.mix==='both'){side=side==='action'?'calm':'action';syncMusic()}}
+const customBundled=typeof __CUSTOM_MUSIC__!=='undefined'&&__CUSTOM_MUSIC__
 function mixVolume(){
- const level=prefs.volume/100*((track==='calm'||track==='lobby')&&!source(track) ? .56 : 1)
+ const level=prefs.volume/100*((track==='calm'||track==='lobby')&&!source(track)&&!customBundled ? .56 : 1)
  score.volume=level*(1-duck)
 }
 function syncMusic(){
@@ -478,7 +479,7 @@ function show(s){
  ['计时领航 · 回退 · 影子','按住 '+['KeyR','KeyB','KeyG'].map(key).join('　')],
  ...(online?[]:[['定格摄影 · 保存照片',key('KeyV')+'　'+key('KeyX')]]),
  online?['静音 · 配乐 · 全屏',['KeyM','KeyN','KeyF'].map(key).join('　')]:['天空 · 静音 · 配乐 · 全屏',['KeyT','KeyM','KeyN','KeyF'].map(key).join('　')]]
- el('info').innerHTML=info.map(([a,b])=>'<div class="row '+(over&&a.endsWith(battle.me.name)?'me':'')+'"><strong>'+a+'</strong>'+b+'</div>').join('')+(over?'':'<div class="fine">移动鼠标转向，按住 '+key('KeyR')+' 辅助追击，松开可恢复。休闲模式不限时。<br>飞入低云或绕山能打断锁定。黄色框表示锁定，虚线小圆点是航炮提前量。<br>来袭导弹在 235 米内时释放干扰弹，返还 45% 加力，冷却减半。</div>')
+ el('info').innerHTML=info.map(([a,b])=>'<div class="row '+(over&&a.endsWith(battle.me.name)?'me':'')+'"><strong>'+a+'</strong>'+b+'</div>').join('')+(over?'':'<div class="fine">使用 '+['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].map(key).join(' / ')+' 控制方向（也可移动鼠标转向），按住 '+key('KeyR')+' 辅助追击，松开可恢复。休闲模式不限时。<br>飞入低云或绕山能打断锁定。黄色框表示锁定，虚线小圆点是航炮提前量。<br>来袭导弹在 235 米内时释放干扰弹，返还 45% 加力，冷却减半。</div>')
  if(over){
  const acc=battle.local.shotCount?Math.round(100*battle.local.hits/battle.local.shotCount)+'%':'—'
  el('info').insertAdjacentHTML('afterbegin','<div class="summary">'+ranks[difficulty]+'　·　'+Math.floor(battle.time)+' s　 /　航炮命中率 '+acc+'　 /　最高连击 '+battle.local.bestCombo+'<br>干扰成功 '+battle.local.evades+' 枚　 /　极限反制 '+battle.local.clutch+' 次</div>')

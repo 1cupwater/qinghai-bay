@@ -176,6 +176,6 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  text(warning,x,94,20,'#ffedce')
  }
  else if(u.immune>0)text('重生保护　'+u.immune.toFixed(1)+' s',x,53,17,ally)
- else if(!b.race&&prefs.hints&&b.time<10)text(b.time<4.8?(b.duel&&b.multiseat?'点击画面捕获鼠标　':'移动鼠标转向　 ')+key('KeyW')+' / '+key('KeyS')+' 变速　 '+keysFor('ShiftLeft')+' 加力　 Esc 暂停':b.free?'按住 '+key('AltLeft')+' 环视　 '+key('KeyC')+' 切换镜头　 '+key('KeyV')+' 定格摄影':'按住 '+key('KeyR')+' 追击　'+key('KeyJ')+'航炮　按住'+key('KeyK')+'发射导弹　'+key('KeyQ')+' 换目标',x,45,16)
+ else if(!b.race&&prefs.hints&&b.time<10)text(b.time<4.8?(b.duel&&b.multiseat?'WASD 转向 / 点击捕获鼠标　':(key('ArrowUp')+key('ArrowLeft')+key('ArrowDown')+key('ArrowRight')==='WASD'?'WASD 转向　 ':'移动鼠标或 '+['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].map(key).join('')+' 转向　 '))+key('KeyW')+' / '+key('KeyS')+' 变速　 '+keysFor('ShiftLeft')+' 加力　 Esc 暂停':b.free?'按住 '+key('AltLeft')+' 环视　 '+key('KeyC')+' 切换镜头　 '+key('KeyV')+' 定格摄影':'按住 '+key('KeyR')+' 追击　'+key('KeyJ')+' 航炮　按住 '+key('KeyK')+' 发射导弹　'+key('KeyQ')+' 换目标',x,45,16)
  g.restore()
 }
