@@ -88,8 +88,13 @@ footer{align-items:end;bottom:3.4vh}#hangar{align-items:center;display:flex;text
 #choices{white-space:nowrap;gap:clamp(12px,1.6vw,34px)}#choices #duel{color:#ffd292}
 #roomGuide{width:min(520px,93vw);padding:29px 34px;background:#151f38f7;color:white;border:1px solid #ffffff40;border-radius:14px}
 #roomGuide h2{font-size:35px}#roomGuide b{color:#ffb264}#roomGuide p{line-height:1.9}#roomGuide::backdrop{background:#08132c88;backdrop-filter:blur(6px)}
-.inRoom #choices [data-mode],.inRoom #level,.inRoom #skies,.inRoom #unlimitedSwitch{display:none}
-.inRoom #home{transform:translateY(-48%)}.inRoom h1{font-size:clamp(44px,5.6vw,96px)}.inRoom #duel{pointer-events:none;border-color:#fba343}.inRoom #choices{margin:3vh 0 1.5vh}.inRoom #desc{white-space:pre-line;font-size:clamp(13px,1.25vw,20px);margin:1.6vh 0 2.2vh;text-shadow:0 1px 4px #102038}
+.inRoom #choices [data-mode="race"],.inRoom #choices [data-mode="free"],.inRoom #skies,.inRoom #unlimitedSwitch{display:none}
+.inRoom #home{transform:translateY(-48%)}.inRoom h1{font-size:clamp(44px,5.6vw,96px)}.inRoom #choices{margin:3vh 0 1.5vh}.inRoom #desc{white-space:pre-line;font-size:clamp(13px,1.25vw,20px);margin:1.6vh 0 2.2vh;text-shadow:0 1px 4px #102038}
+#switchTeam{color:#fff;font-weight:bold;font-size:14px;padding:7px 11px;border:1px solid #9cc7ff80;border-radius:6px;background:#16305a80}
+#switchTeam:hover{color:#ffd292;border-color:#ffb452}
+.duelOption:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.45)}
+.duelOption:disabled:hover{border-color:#c3d7ff56;background:#ffffff0b}
+#netStatus{font-size:13px;color:#ffd092;margin:10px 0 0}
 #invite:not([hidden]){display:flex;width:min(46vw,510px);background:#101b36bc;border-radius:6px;border:1px solid #fff6;padding:6px}
 #inviteUrl{user-select:text;background:none;min-width:0;width:100%;font:14px Consolas,monospace;color:white;border:0;padding:5px}
 #copyInvite{white-space:nowrap;color:#ffcf89;font-weight:bold;font-size:14px}
@@ -121,18 +126,19 @@ footer{align-items:end;bottom:3.4vh}#hangar{align-items:center;display:flex;text
 <div id="invite" hidden><input id="inviteUrl" aria-label="朋友的加入地址" readonly><button id="copyInvite">复制邀请</button></div>
 <div id="desc">8 架战机同场角逐，率先击落 10 架获胜。</div>
 <button class="go" id="play">立即起飞 <span>❯❯</span></button><button class="minor" id="guide">操作指南</button><button id="settings" class="minor">操控与声音</button></div>
-<footer><div class="dock"><button id="skies" title="T 切换天空">晴海湾　/　<span id="tone">橘色落日</span>　❯</button><button id="level">难度　/　<span>标准</span>　❯</button><button id="cannonRule" aria-pressed="false" title="全场航炮无需冷却，所有战机耐久提升 50%">无限航炮　关</button><button id="route" hidden>赛道　/　<span>灯塔环线</span>　❯</button></div><div id="hangar"><button id="previous" aria-label="上一架">❮</button><div><strong id="pilot">白羽 07　 /　均衡型</strong><small id="spec"></small></div><button id="next" aria-label="下一架">❯</button></div></footer></section>
+<footer><div class="dock"><button id="skies" title="T 切换天空">晴海湾　/　<span id="tone">橘色落日</span>　❯</button><button id="level">难度　/　<span>标准</span>　❯</button><button id="cannonRule" aria-pressed="false" title="全场航炮无需冷却，所有战机耐久提升 50%">无限航炮　关</button><button id="switchTeam" hidden>当前：蓝队　·　切换队伍</button><button id="route" hidden>赛道　/　<span>灯塔环线</span>　❯</button></div><div id="hangar"><button id="previous" aria-label="上一架">❮</button><div><strong id="pilot">白羽 07　 /　均衡型</strong><small id="spec"></small></div><button id="next" aria-label="下一架">❯</button></div></footer></section>
 <section hidden id="modal"><article><b>Q I N G H A I　 /　 B A Y</b><h2 id="title"></h2><div id="info"></div><button class="go" id="resume"></button><button class="minor" id="pauseSettings">操控与声音</button><button class="minor" id="retry">重新起飞</button><button class="minor" id="back">返回主界面</button></article></section>
 <aside id="mixer"><button id="quality" class="minor" title="自动画质根据飞行帧率调整 3D 分辨率，点击可切换固定档位">画质　自动　❯</button><button id="music" class="minor">配乐 开　/ N</button><button id="sound" class="minor">声音 开　/ M</button></aside><audio id="score" loop></audio><div id="snap" hidden>定格摄影　 /　移动鼠标环视　·　滚轮变焦　·　T 天空　·　X 保存　·　P 提示　·　V 返回</div><div id="msg">准备晴海湾…</div>
 <div id="countdown" hidden></div>
-<dialog id="roomGuide" aria-label="选择狗斗对手"><b>QINGHAI BAY　/　1 VS 1</b><button id="closeDog" aria-label="关闭">×</button>
-<div id="duelChoice"><h2>选择对手</h2><p>两架战机，各一条命。击落对方就赢，坠毁也会输。</p>
-<button class="duelOption" id="duelAI"><strong>人机单挑</strong><small>离线可玩，返回机库选机和难度</small><span>AI　❯</span></button>
-<button class="duelOption" id="duelLAN"><strong>真人联机</strong><small>同一局域网，查看开房和加入方法</small><span>LAN　❯</span></button></div>
-<div id="lanHelp" hidden><h2>真人联机</h2><p>两台电脑连入同一局域网，使用完整版游戏包。</p>
-<p><strong>房主</strong>　安装 Node.js 20 或更新版本，解压游戏包后双击「晴海湾-双人开房.cmd」。在新页面点「复制邀请」，把访客地址发给朋友。</p>
-<p><strong>朋友</strong>　用浏览器打开收到的地址。两人选好战机，分别点击「准备起飞」。</p>
-<p>对战中保持开房窗口运行。任意一方坠毁，本局结束。</p><button class="minor" id="lanBack">‹　重新选择对手</button></div></dialog>
+<dialog id="roomGuide" aria-label="选择对战与联机方式"><b>QINGHAI BAY　/　MULTIPLAYER &amp; DUEL</b><button id="closeDog" aria-label="关闭">×</button>
+<div id="duelChoice"><h2>单挑 / 真人联机</h2><p>离线可玩单机人机单挑；联网后可开启多人联机房间。</p>
+<button class="duelOption" id="duelAI"><strong>人机单挑（离线可用）</strong><small>1V1 一命定胜负，返回机库选机和难度</small><span>AI　❯</span></button>
+<button class="duelOption" id="duelLAN"><strong>真人联机（2~8 人）</strong><small id="duelLANDesc">支持 1V1 狗斗、多人混战、4V4 小队（AI 补位）</small><span id="duelLANBadge">LAN　❯</span></button>
+<div id="netStatus"></div></div>
+<div id="lanHelp" hidden><h2>真人联机（支持 3 种模式）</h2><p>同一局域网内 2~8 台电脑即可联机，支持 <strong>1V1 狗斗</strong>、<strong>多人自由混战（AI 补齐 8 机）</strong> 与 <strong>4V4 混合小队（可自由切队）</strong>。</p>
+<p><strong>房主</strong>　安装 Node.js 20 或更新版本，解压完整包后双击「晴海湾-双人开房.cmd」。在新页面顶部可切换联机模式，点「复制邀请」发给朋友。</p>
+<p><strong>朋友</strong>　用浏览器打开收到的地址，选好战机（小队模式可切换蓝/红队），全部点击「准备起飞」即开局。</p>
+<p>对战中保持开房窗口运行；无网络时会自动锁定为单机模式。</p><button class="minor" id="lanBack">‹　返回选择</button></div></dialog>
 <dialog id="setup" aria-labelledby="setupTitle">
 <div class="settingsTop"><div><b><i class="wing"></i>FLIGHT CONFIG</b><h2 id="setupTitle">操控与声音</h2></div>
 <label>键位预设　<select id="layout"><option value="0">WASD 转向（默认）</option><option value="1">经典 · 鼠标转向</option><option value="-1" disabled>自定义</option></select></label></div>

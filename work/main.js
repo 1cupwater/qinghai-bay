@@ -24,6 +24,7 @@ function createMatch(options){
 let tone=4,difficulty=1,plane=0,route=0
 const ranks=['休闲','标准','王牌']
 document.getElementById('level').onclick=()=>{
+ if(online){room.setLevel((difficulty+1)%3);return}
  difficulty=(difficulty+1)%3
  document.querySelector('#level span').textContent=ranks[difficulty]
 }
@@ -448,10 +449,10 @@ function show(s){
  el('resume').innerText=guide?'知道了':over?'再飞一局':'继续飞行'
  el('pauseSettings').hidden=s!=='pause';el('retry').hidden=guide||over;el('back').hidden=guide
  if(online){
- el('retry').hidden=true;el('back').innerText=over?'返回房间':'结束本局'
- el('resume').disabled=s==='pause'&&room.waiting
- if(over){el('resume').innerText='返回房间';el('back').hidden=true}
- if(s==='pause'){el('title').innerText=room.waiting?'对方暂停中':'狗斗暂停';el('resume').innerText=room.waiting?'等待对方继续':'继续狗斗';el('pauseSettings').hidden=room.waiting}
+  el('retry').hidden=true;el('back').innerText=over?'返回房间':'结束本局'
+  el('resume').disabled=s==='pause'&&room.waiting
+  if(over){el('resume').innerText='返回房间';el('back').hidden=true}
+  if(s==='pause'){el('title').innerText=room.waiting?'对方暂停中':'联机暂停';el('resume').innerText=room.waiting?'等待对方继续':'继续飞行';el('pauseSettings').hidden=room.waiting}
  }
  if(over&&battle.duel){
  const out=battle.units.find(u=>u.dead||u.life<=0)
@@ -495,19 +496,37 @@ function start(config){
  cameraLens.reset();weapons.reset();kick=duck=0;impacts.clear();startAudio();sound(290,720,.3)
  battle=createMatch(online?{mode:'duel',level:1,capacity:2,...config}:{mode,seed:Math.floor(performance.now()*103),level:difficulty,planes:[plane],route,unlimited:prefs.unlimited});photo=false;view=0;cameraYaw=cameraPitch=shake=0;fov=58
  if(online){
- battle.duel=true;cameraYaw=battle.me.yaw;el('setup').close()
- scene.remove(craft[1]);craft[1]=opponents[config.planes[1]];scene.add(craft[1])
+  mode=battle.mode;cameraYaw=battle.me.yaw;el('setup').close()
+  if(battle.duel&&config.planes[1]!=null){
+   scene.remove(craft[1]);craft[1]=opponents[config.planes[1]];scene.add(craft[1])
+  }
  }
  for(let p of parts){scene.remove(p.o);p.o.material.dispose()}parts=[];resume()
 }
 const opponents=online?fleet.map(spec=>jet(true,spec.paint,spec)):[]
 const dogDialog=el('roomGuide')
+function syncNetworkState(){
+ const connected=typeof navigator==='undefined'||navigator.onLine!==false
+ const lanBtn=el('duelLAN'),desc=el('duelLANDesc'),badge=el('duelLANBadge'),status=el('netStatus')
+ if(!lanBtn)return
+ lanBtn.disabled=!connected
+ if(desc)desc.textContent=connected?'支持 1V1 狗斗、多人混战、4V4 小队（AI 补位）':'当前无网络，联机模式不可用，仅支持单机模式'
+ if(badge)badge.textContent=connected?'LAN　❯':'离线'
+ if(status)status.textContent=connected?'网络已连接 · 真人联机可用':'当前离线 · 仅可使用单机模式，联网后自动解锁联机'
+}
+addEventListener('online',syncNetworkState)
+addEventListener('offline',syncNetworkState)
+syncNetworkState()
 function dogPanel(lan){
+ if(lan&&el('duelLAN')?.disabled)return
  el('duelChoice').hidden=lan;el('lanHelp').hidden=!lan
  if(dogDialog.open)el(lan?'lanBack':'duelAI').focus()
 }
-if(online)el('duel').innerText='真人狗斗'
-el('duel').onclick=()=>{if(!online){dogPanel(false);dogDialog.showModal()}}
+if(online)el('duel').innerText='1V1 狗斗'
+el('duel').onclick=()=>{
+ if(online){room.setMode('duel');return}
+ syncNetworkState();dogPanel(false);dogDialog.showModal()
+}
 el('duelAI').onclick=()=>{
  dogDialog.close();mode='duel'
  for(const btn of el('choices').children)btn.classList.toggle('on',btn.id==='duel')
@@ -516,11 +535,13 @@ el('duelAI').onclick=()=>{
 el('duelLAN').onclick=()=>dogPanel(true)
 el('lanBack').onclick=()=>dogPanel(false)
 el('closeDog').onclick=()=>dogDialog.close()
+el('switchTeam').onclick=()=>{if(online)room.switchSide()}
 el('play').onclick=()=>start();el('guide').onclick=()=>show('guide')
 el('resume').onclick=()=>state==='guide'?show('menu'):state==='over'?start():resume()
 el('retry').onclick=()=>start();el('back').onclick=()=>online?room.leave():show('menu')
 el('sound').onclick=()=>{muted=!muted;refresh();syncMusic()}
 for(let btn of document.querySelectorAll('#choices button[data-mode]'))btn.onclick=()=>{
+ if(online){room.setMode(btn.dataset.mode);return}
  mode=btn.dataset.mode;for(let b of btn.parentElement.children)b.classList.toggle('on',b===btn)
  describe()
 }
@@ -721,6 +742,10 @@ battle=createMatch({mode:'free'});show('menu')
 room=roomClient({
  menu(){el('setup').close();show('menu')},
  rule(on){roomRule=on;refreshRule()},
+ roomState({mode:m,level:lv}){
+  mode=m;difficulty=lv
+  document.querySelector('#level span').textContent=ranks[difficulty]
+ },
  start,
  pause(){show('pause')},
  resume(){el('setup').close();show('play')},
