@@ -36,7 +36,21 @@ import {buildSync} from 'esbuild'
 const bundle=buildSync({entryPoints:['bindings.js'],bundle:true,write:false,format:'esm',loader:{'.mp3':'empty'}})
 const url='data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].contents).toString('base64')
 Object.defineProperty(globalThis,'localStorage',{value:{getItem:()=>null},writable:true,configurable:true})
-const {prefs}=await import(url)
+const {prefs,keyboardCode,normalize,action}=await import(url)
+assert.equal(keyboardCode({code:'',key:'Alt',location:1}),'AltLeft')
+assert.equal(keyboardCode({code:'',key:'AltGraph',location:2}),'AltRight')
+assert.equal(normalize('AltFallback'),'AltLeft')
+assert.equal(action('AltLeft'),'AltLeft')
+assert.equal(action('AltRight'),'AltLeft')
+assert.equal(action('KeyK'),'KeyK')
+assert.equal(action('KeyU'),'Salvo')
+for(const mode of ['free','solo']){
+ const ms=new FlightSession({mode}),mu=ms.battle.me
+ for(let i=0;i<60;i++){ms.submit(0,inputFrame(i,{missile:true,tapMissile:true,salvo:true}));ms.step()}
+ assert.equal(mu.thrust,false)
+ assert.equal(mu.boost,0)
+ assert.ok(Math.abs(mu.speed-173*mu.pilot.spec.speed)<5)
+}
 const legacy=structuredClone(prefs)
 delete legacy.map.Salvo
 legacy.map.KeyJ=['KeyU','Mouse0']

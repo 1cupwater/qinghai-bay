@@ -11,11 +11,12 @@ function label(code){return labels[code]||code.replace(/^(Key|Digit)/,'').replac
 const valid=c=>typeof c==='string'&&(Object.hasOwn(labels,c)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(c))
 // Some input methods report a modifier without its physical code.
 export function keyboardCode(e){
- if(e.code==='ShiftLeft'||e.code==='ShiftRight')return e.code
+ if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='AltLeft'||e.code==='AltRight')return e.code
  if(e.key==='Shift'||e.keyCode===16||e.code==='Shift')return e.location===2?'ShiftRight':'ShiftLeft'
+ if(e.key==='Alt'||e.key==='AltGraph'||e.keyCode===18||e.code==='Alt')return e.location===2?'AltRight':'AltLeft'
  return e.code
 }
-export const normalize=c=>({ShiftFallback:'ShiftLeft',ShiftRight:'ShiftLeft',AltRight:'AltLeft',ControlRight:'ControlLeft'}[c]||c)
+export const normalize=c=>({ShiftFallback:'ShiftLeft',ShiftRight:'ShiftLeft',AltFallback:'AltLeft',AltRight:'AltLeft',ControlRight:'ControlLeft'}[c]||c)
 const standard=Object.fromEntries(Object.keys(names).map(a=>[a,[a]]))
 standard.KeyJ=['Mouse0','KeyJ'];standard.KeyK=['Mouse2','KeyK']
 // KeyF is the stable action id in saved layouts. Its physical key is configurable.

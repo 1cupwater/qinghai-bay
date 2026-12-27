@@ -99,7 +99,7 @@ function resize(){
 }
 addEventListener('resize',resize);resize()
 const cameraLens=lens(),weapons=ordnance()
-let cameraYaw=0,cameraPitch=0,fov=58,shake=0,lockActive=false,lockPending=false,older=0,mouseReady=false
+let cameraYaw=0,cameraPitch=0,fov=58,shake=0,lockActive=false,lockPending=false,older=0,mouseReady=false,lookX=0,lookY=0,lastMouse=null
 let state='menu',mode='solo',battle,clock=0,photo=false,view=0,keys={},k={},mx=0,my=0,muted=false,last=performance.now()
 const craft=Array.from({length:8},(_,i)=>jet(i===0,i===0?0xdf3025:i%2?0xff5c29:0x24a8b7))
 const models=fleet.map(spec=>jet(true,spec.paint,spec))
@@ -453,7 +453,7 @@ function effects(dt){
 }
 const held=new Map()
 let tapBoost=0
-function resetInput(){tapBoost=0;held.clear();clearLights();session?.clear(0);keys={};k={x:0,y:0};mx=my=0;mouseReady=false}
+function resetInput(){tapBoost=0;held.clear();clearLights();session?.clear(0);keys={};k={x:0,y:0};mx=my=0;mouseReady=false;lookX=lookY=0;lastMouse=null}
 function capture(){
  if(lockPending||document.pointerLockElement||!screen.requestPointerLock||state!=='play')return
  lockPending=true
@@ -627,7 +627,7 @@ function press(e,physical){
  if((e.repeat&&a!=='ShiftLeft')||held.has(physical))return
  if(state==='play'){held.set(physical,a);light(physical,true,held)}
  if(keys[a])return
- if(a.startsWith('Arrow'))mx=my=0
+ if(a.startsWith('Arrow')&&!keys.AltLeft)mx=my=0
  if(a==='KeyT'&&(state==='play'||state==='menu'))weather()
 
  if(a==='KeyN')el('music').click()
@@ -647,7 +647,8 @@ function press(e,physical){
  if(a==='ShiftLeft'&&!battle.me.dead)tapBoost=.46
  keys[a]=true
  if(a==='KeyL'){if(document.pointerLockElement){lockActive=false;document.exitPointerLock();resetInput()}else capture()}
- if(a==='AltLeft'||a==='KeyR')mx=my=0
+ if(a==='AltLeft'){mx=my=0;lookX=lookY=0}
+ if(a==='KeyR')mx=my=0
  if(battle.race&&a==='KeyB')k.reset=true
  if(battle.race&&a==='KeyG')battle.race.showGhost=!battle.race.showGhost
  if(a==='KeyQ')k.q=true
@@ -661,7 +662,7 @@ function press(e,physical){
 function release(c){
  const a=held.get(c);held.delete(c);light(c,false,held)
  if(!a||[...held.values()].includes(a))return
- keys[a]=false;if(['AltLeft','KeyR'].includes(a))mx=my=0
+ keys[a]=false;if(a==='AltLeft'){mx=my=0;lookX=lookY=0}else if(a==='KeyR')mx=my=0
 }
 // Recover Shift if the standalone modifier was swallowed or held before takeoff.
 // Only infer boost, never trigger another action a player assigned to Shift.
@@ -677,28 +678,58 @@ function syncShift(e){
  }
  }
 }
+// Recover Alt if the standalone modifier was swallowed or held before takeoff.
+function syncAlt(e){
+ if(state!=='play'||orbitCam||el('setup').open||!prefs.map.AltLeft.includes('AltLeft'))return
+ if(e.altKey||e.getModifierState?.('Alt')||e.getModifierState?.('AltGraph')){
+ if(!held.has('AltLeft')&&!held.has('AltRight')&&!held.has('AltFallback'))press(e,'AltFallback')
+ }else{
+ if(held.has('AltFallback'))release('AltFallback')
+ if(e.type==='keydown'){
+ for(const side of ['AltLeft','AltRight'])if(held.has(side))release(side)
+ }
+ }
+}
 addEventListener('keydown',e=>{
  const c=keyboardCode(e)
+ if(state==='play'&&!el('setup').open&&!el('roomGuide').open&&(c==='AltLeft'||c==='AltRight'||action(c)==='AltLeft'))e.preventDefault()
  if(c==='ShiftLeft'||c==='ShiftRight'){
  press(e,c)
  if(held.has('ShiftFallback'))release('ShiftFallback')
- }else{syncShift(e);press(e,c)}
+ }else if(c==='AltLeft'||c==='AltRight'){
+ press(e,c)
+ if(held.has('AltFallback'))release('AltFallback')
+ }else{syncShift(e);syncAlt(e);press(e,c)}
 },true)
 addEventListener('keyup',e=>{
  const c=keyboardCode(e)
+ if(state==='play'&&!el('setup').open&&!el('roomGuide').open&&(c==='AltLeft'||c==='AltRight'||action(c)==='AltLeft'))e.preventDefault()
  release(c)
  if(c==='ShiftLeft'||c==='ShiftRight'){
  if(held.has('ShiftFallback'))release('ShiftFallback')
  if(!e.location&&!e.shiftKey){release('ShiftLeft');release('ShiftRight')}
  }else syncShift(e)
+ if(c==='AltLeft'||c==='AltRight'){
+ if(held.has('AltFallback'))release('AltFallback')
+ if(!e.location&&!e.altKey){release('AltLeft');release('AltRight')}
+ }else syncAlt(e)
 },true)
-addEventListener('mousedown',syncShift,true)
-addEventListener('mouseup',syncShift,true)
-addEventListener('mousemove',syncShift,true)
+addEventListener('mousedown',e=>{syncShift(e);syncAlt(e)},true)
+addEventListener('mouseup',e=>{syncShift(e);syncAlt(e)},true)
+addEventListener('mousemove',e=>{syncShift(e);syncAlt(e)},true)
 addEventListener('mousemove',e=>{
  if(state!=='play')return
+ const prevMouse=lastMouse;lastMouse={x:e.clientX,y:e.clientY}
  if(orbitCam){
  dirty=true;orbitCam.a+=e.movementX*.006;orbitCam.b=clamp(orbitCam.b+e.movementY*.005,-1.45,1.45);return
+ }
+ if(keys.AltLeft){
+ const scale=2.6*prefs.sensitivity/100/Math.max(550,H)
+ const dx=document.pointerLockElement===screen?e.movementX:(prevMouse?e.clientX-prevMouse.x:(e.movementX||e.clientX-W/2))
+ const dy=document.pointerLockElement===screen?e.movementY:(prevMouse?e.clientY-prevMouse.y:(e.movementY||e.clientY-H/2))
+ lookX=clamp(lookX+dx*scale,-1,1);lookY=clamp(lookY-dy*scale,-1,1)
+ older=performance.now()
+ return
  }
  if(document.pointerLockElement===screen){
  let scale=2.5*prefs.sensitivity/100/Math.max(550,H)
@@ -713,8 +744,8 @@ addEventListener('mousemove',e=>{
 document.documentElement.addEventListener('mouseleave',()=>{
  if(state==='play'&&!document.pointerLockElement){
  // Leaving the canvas is not a keyboard release. Blur still pauses and resets everything.
- for(const c of held.keys())if(c.startsWith('Mouse')||c==='ShiftFallback')release(c)
- mx=my=0;mouseReady=false
+ for(const c of held.keys())if(c.startsWith('Mouse')||c==='ShiftFallback'||c==='AltFallback')release(c)
+ mx=my=0;mouseReady=false;lastMouse=null
  }
 })
 screen.onmousedown=e=>{if(state==='play'&&e.button<=2){if(online&&!document.pointerLockElement)capture();press(e,mouseCode(e.button))}}
@@ -734,7 +765,7 @@ function fly(dt){
  else{session.submit(0,frame);session.advance(dt)}
  if(battle.me.dead||battle.me.boostBlock||battle.race?.count>0)tapBoost=0
  k.reset=k.q=k.flare=k.tapFire=k.tapMissile=k.salvo=false
- if(wasDead&&!battle.me.dead){cameraLens.reset();weapons.reset();mx=my=0;cameraYaw=battle.me.yaw;cameraPitch=battle.me.pitch}
+ if(wasDead&&!battle.me.dead){cameraLens.reset();weapons.reset();mx=my=0;lookX=lookY=0;cameraYaw=battle.me.yaw;cameraPitch=battle.me.pitch}
  const pulse=battle.local.closest<=235?7:3
  if(battle.local.incoming&&Math.floor(clock*pulse)>Math.floor((clock-dt)*pulse))sound(pulse===7?1140:865,pulse===7?1140:865,.095,.165,'square')
  if(battle.over&&state!=='over')show('over')
@@ -747,7 +778,7 @@ function draw(dt){
  let home=state==='menu'||state==='guide',u=battle.me
  let pos=home?V(0,132,1030):u.pos
  let dir=home?V(0,0,-1):u.d,rot=home?.21+.08*Math.sin(clock*.47):u.roll+u.bank
- let orbit=keys.AltLeft?mx*3.12:0,elev=keys.AltLeft?my*1.13:0
+ let orbit=keys.AltLeft?lookX*3.12:0,elev=keys.AltLeft?lookY*1.13:0
  cameraYaw=wrap(cameraYaw+wrap(u.yaw-cameraYaw)*(1-Math.exp(-dt*15)))
  cameraPitch=mix(cameraPitch,u.pitch,1-Math.exp(-dt*18))
  let lag=home||view===2||keys.AltLeft?0:1
