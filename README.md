@@ -2,11 +2,11 @@
 
 在八机混战里抢下最后一次击落，贴着海面穿过桥下的光环，或在动态昼夜的星海下绕海湾飞一圈。
 
-[![下载游戏 v1.6](docs/download.svg)](https://github.com/clearbay-studio/qinghai-bay/releases/latest/download/Qinghai-Bay.zip)
+[![下载游戏 v1.6](docs/download.svg)](https://github.com/clearbay-studio/qinghai-bay/releases/latest/download/Qinghai-Bay.zip)&nbsp;&nbsp;[![网页直接玩 HTML](docs/play.svg)](https://clearbay-studio.github.io/qinghai-bay/)
 
-当前正式版：**v1.6.0**（2026-12-27） · [下载完整版 ZIP（单机 + 多人联机）](https://github.com/clearbay-studio/qinghai-bay/releases/latest/download/Qinghai-Bay.zip) · [下载单机 HTML](https://github.com/clearbay-studio/qinghai-bay/releases/latest/download/Qinghai-Bay.html) · [更新日志](CHANGELOG.md) · [所有发行版](https://github.com/clearbay-studio/qinghai-bay/releases)
+当前正式版：**v1.6.0**（2026-12-27） · [在线直接玩（网页单机）](https://clearbay-studio.github.io/qinghai-bay/) · [下载完整版 ZIP（单机 + 多人联机）](https://github.com/clearbay-studio/qinghai-bay/releases/latest/download/Qinghai-Bay.zip) · [下载单机 HTML](https://github.com/clearbay-studio/qinghai-bay/releases/latest/download/Qinghai-Bay.html) · [更新日志](CHANGELOG.md) · [所有发行版](https://github.com/clearbay-studio/qinghai-bay/releases)
 
-**在电脑上解压下载的压缩包，双击「晴海湾.html」就能玩。** 单机无需安装，多模式局域网联机工具、音乐设置与飞行手册都在同一个包里。
+点 **网页直接玩** 可直接在电脑 Chrome / Edge 浏览器里开玩单机版（无需下载）；想离线保存或在局域网和朋友 **2~8 人联机**，请下载并解压完整版 ZIP 包，双击「晴海湾.html」或开房脚本。
 
 第一次玩？选 **自由飞行**，用 **WASD** 控制方向（也支持鼠标转向），**↑ / ↓** 变速，按住 **Shift** 加力。想直接开打，选 **自由混战**，难度调到「休闲」。
 

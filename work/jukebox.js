@@ -61,6 +61,8 @@ function paint(){
  }
  $('exchange').disabled=selected('action')===selected('calm')
  $('sourceNote').hidden=!slots.some(id=>isAmbre(selected(id).name)||isCombat(selected(id).name))
+ const note=$('lobbyNote')
+ if(note)note.textContent=isAmbre(calmTitle)?'默认播放《'+calmTitle+'》。交换曲目后大厅仍优先播放它。':'默认播放《'+calmTitle+'》。导入《Ambre》后优先播放它。'
 }
 export function resetSongs(){stop();edited={action:null,calm:null};paint()}
 export function beginSongs(){$('score').pause();editing=true;edited={};paint()}

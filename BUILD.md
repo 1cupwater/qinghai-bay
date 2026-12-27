@@ -12,7 +12,7 @@ npm run build
 npm test
 ```
 
-构建脚本使用 esbuild 将 JavaScript、Three.js、天空贴图 sky.png 和配乐 dusk.mp3 与 action.mp3 内嵌到单文件，输出到上一级的 outputs 文件夹。每次构建会更新同名成品。Three.js 的许可在源码和成品中保留。若本机放置了 `work/custom-action.mp3` / `work/custom-calm.mp3` 且需要构建不含本机自选配乐的公开版成品，请执行 `npm run build:release`（即 `node build.cjs --builtin-music`）。
+构建脚本使用 esbuild 将 JavaScript、Three.js、天空贴图 sky.png 和配乐 dusk.mp3 与 action.mp3 内嵌到单文件，输出到上一级的 outputs 文件夹。每次构建会更新同名成品。Three.js 的许可在源码和成品中保留。若本机放置了 `work/custom-action.mp3` / `work/custom-calm.mp3` 且需要构建不含本机自选配乐的公开版成品，请执行 `npm run build:release`（即 `node build.cjs --builtin-music`）。仓库的 `gh-pages` 分支托管由 `npm run build:release` 生成的公开单机 HTML（仅含内置配乐，绝不包含 `custom-*.mp3`），供 GitHub Pages 在线直玩。
 
 构建还会生成「晴海湾-房间.cjs」与「晴海湾-双人开房.cmd」。在 Windows 上将这两个文件和 HTML 放在同一目录，双击开房脚本。房主需要 Node.js 20 或更新版本，访客只需浏览器。开房脚本通过 PATH 查找 node。ws 模块与许可已经随 CJS 打包。
 
