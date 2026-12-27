@@ -1,4 +1,4 @@
-import {online,roomClient} from './lan.js'
+import {online,roomClient,onNetworkChange} from './lan.js'
 import {lens,wind,ordnance,rocket,rail} from './rush.js'
 import {updateKeys,light,clearLights} from './edgekeys.js'
 import {setup,key,toggleCannon,toggleHints,keysFor,prefs,action,mouseCode,keyboardCode} from './bindings.js'
@@ -33,6 +33,11 @@ function weather(){
 }
 document.getElementById('skies').onclick=weather
 const el=id=>document.getElementById(id),screen=el('screen'),hud=el('hud'),g=hud.getContext('2d')
+onNetworkChange(available=>{
+ el('duelLAN').disabled=!available
+ el('duelLAN').title=available?'需要同一局域网':'当前无网络，联机模式不可用，仅支持单机模式'
+ el('lanOffline').hidden=available
+})
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(59,1,.32,19000)
 let renderer
 try{renderer=new T.WebGLRenderer({canvas:screen,antialias:true,powerPreference:'high-performance'})}
@@ -438,6 +443,7 @@ function show(s){
  el('quality').hidden=s!=='menu';el('mixer').hidden=s==='play';screen.style.cursor=s==='play'?'none':'default'
  if(s!=='play'){screen.style.cursor='default';lockActive=false}
  if(s==='menu'){impacts.clear();describe();for(let o of shots.values())scene.remove(o);shots.clear();for(let p of parts){scene.remove(p.o);p.o.material.dispose()}parts=[]}
+ el('raceBoard').hidden=!(online&&battle?.race&&(s==='play'||s==='over'))
  if(s!=='play'&&document.pointerLockElement)document.exitPointerLock()
  resetInput()
  if(gain)gain.gain.value=0
@@ -492,10 +498,19 @@ function start(config){
  startAudio();room.prepare(plane);return
  }
  cameraLens.reset();weapons.reset();kick=duck=0;impacts.clear();startAudio();sound(290,720,.3)
- battle=createMatch(online?{mode:'duel',level:1,capacity:2,...config}:{mode,seed:Math.floor(performance.now()*103),level:difficulty,planes:[plane],route,unlimited:prefs.unlimited});photo=false;view=0;cameraYaw=cameraPitch=shake=0;fov=58
+ battle=createMatch(online?{mode:config.mode||'duel',level:1,capacity:config.capacity??(config.mode==='duel'?2:8),
+  planes:config.planes||[plane],route:config.route??0,unlimited:config.unlimited===true}:{mode,seed:Math.floor(performance.now()*103),level:difficulty,planes:[plane],route,unlimited:prefs.unlimited});photo=false;view=0;cameraYaw=cameraPitch=shake=0;fov=58
  if(online){
- battle.duel=true;cameraYaw=battle.me.yaw;el('setup').close()
- scene.remove(craft[1]);craft[1]=opponents[config.planes[1]];scene.add(craft[1])
+ battle.duel=(config.mode||'duel')==='duel';cameraYaw=battle.me.yaw;el('setup').close()
+ const roster=config.mode==='race'?(config.roster||[]):(config.planes||[])
+ for(let i=1;i<Math.min(8,config.playerCount||2);i++){
+  const spec=fleet[roster[i]??0]
+  scene.remove(craft[i]);craft[i]=jet(true,spec.paint,spec);scene.add(craft[i])
+ }
+ if(config.teams){
+  const count=config.playerCount||2
+  for(let i=0;i<8;i++)battle.units[i].side=config.teams[i<count?(i+config.player)%count:i]
+ }
  }
  for(let p of parts){scene.remove(p.o);p.o.material.dispose()}parts=[];resume()
 }
@@ -721,7 +736,21 @@ room=roomClient({
  start,
  pause(){show('pause')},
  resume(){el('setup').close();show('play')},
- finish(){room.apply(battle,fx);el('setup').close();show('over')}
+ finish(){room.apply(battle,fx);el('setup').close();show('over')},
+ raceState(racers,localPlayer){
+  const board=el('raceBoard')
+  board.replaceChildren()
+  const heading=document.createElement('strong');heading.textContent='竞速实时排名';board.append(heading)
+  const list=document.createElement('ol')
+  const sorted=[...racers].sort((a,b)=>Number(b.finished)-Number(a.finished)||b.gate-a.gate||a.elapsed-b.elapsed)
+  for(const racer of sorted){
+   const item=document.createElement('li')
+   const progress=racer.finished?'完赛':`第 ${Math.min(racer.gate+1,racer.gates)} / ${racer.gates} 门`
+   item.textContent=`${racer.name}${racer.player===localPlayer?'（我）':''}　${progress}　${stamp(racer.elapsed)}`
+   list.append(item)
+  }
+  board.append(list)
+ }
 })
 function frame(t){
  if(contextLost){last=t;requestAnimationFrame(frame);return}

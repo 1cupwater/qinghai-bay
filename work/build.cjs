@@ -25,5 +25,6 @@ const customMusicPlugin={
  fs.renameSync('latest.tmp','../outputs/晴海湾.html')
  console.log('QINGHAI BAY',str.length)
  esbuild.buildSync({entryPoints:['server.js'],bundle:true,platform:'node',target:'node20',outfile:'../outputs/晴海湾-房间.cjs',legalComments:'inline',charset:'utf8',footer:{js:'/* '+fs.readFileSync('node_modules/ws/LICENSE','utf8')+' */'}})
+ fs.copyFileSync('host.cmd','../outputs/晴海湾-联机大厅.cmd')
  fs.copyFileSync('host.cmd','../outputs/晴海湾-双人开房.cmd')
 })()
