@@ -15,11 +15,15 @@ async function run(ff,embedded){
  const check=async d=>{await p.waitForFunction(d=>{const s=document.getElementById('score');return !s.paused&&s.currentTime>.05&&Math.abs(s.duration-d)<1},d)}
  const music=l('score')
  const combat=personal?135.72:57.14,calm=personal?240.62:60
- const url=pathToFileURL(path.resolve(embedded?process.env.LOCAL_HTML:'../outputs/Qinghai-Bay-Music.html')).href
+ const url=pathToFileURL(path.resolve(embedded?process.env.LOCAL_HTML:'../outputs/晴海湾.html')).href
  console.log(ff?'Firefox':'Chrome',embedded?'local':'public')
  await p.goto(url);await ready();await click('duel');await click('closeDog')
  if(!embedded){
+ await check(calm)
+ assert.ok(await music.evaluate(s=>s.src.startsWith('data:')))
  await open()
+ assert.equal(await l('actionName').inputValue(),'action')
+ assert.equal(await l('calmName').inputValue(),'calm')
  assert.ok(await music.evaluate(e=>e.paused))
  const a={name:'Elliot Malik - Buckshot Roulette_001.mp3',mimeType:'audio/mpeg',buffer:fs.readFileSync(process.env.COMBAT_AUDIO||'action.mp3')}
  const c={name:'Else - Ambre_002.mp3',mimeType:'audio/mpeg',buffer:fs.readFileSync(process.env.CALM_AUDIO||'dusk.mp3')}

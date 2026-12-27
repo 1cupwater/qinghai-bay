@@ -2,7 +2,7 @@ import {online,roomClient} from './lan.js'
 import {lens,wind,ordnance,rocket,rail} from './rush.js'
 import {updateKeys,light,clearLights} from './edgekeys.js'
 import {setup,key,toggleCannon,toggleHints,keysFor,prefs,action,mouseCode,keyboardCode} from './bindings.js'
-import {source,musicTest,lobbySlot} from './jukebox.js'
+import {source,lobbySlot} from './jukebox.js'
 import combatScore from './action.mp3'
 import scoreFile from './dusk.mp3'
 import * as T from 'three'
@@ -139,11 +139,11 @@ const score=el('score')
 let track='',currentFile=null,duck=0,kick=0,side='action'
 score.onended=()=>{if(prefs.mix==='both'){side=side==='action'?'calm':'action';syncMusic()}}
 function mixVolume(){
- const level=prefs.volume/100*(track==='calm'&&!source(track)?.56:1)
+ const level=prefs.volume/100*((track==='calm'||track==='lobby')&&!source(track) ? .56 : 1)
  score.volume=level*(1-duck)
 }
 function syncMusic(){
- const lobby=musicTest&&state==='menu'
+ const lobby=state==='menu'
  const next=lobby?lobbySlot():prefs.mix==='auto'?(mode==='free'?'calm':'action'):prefs.mix==='both'?side:prefs.mix
  const custom=source(next)
  score.loop=lobby||prefs.mix!=='both'
@@ -152,7 +152,7 @@ function syncMusic(){
  if((state==='play'||lobby)&&musicOn&&!el('setup').open){score.play().catch(()=>{})}
  else score.pause()
 }
-if(musicTest){
+{
  // Retry on user gestures when the browser blocks sound on initial load.
  const unlock=()=>{if(state==='menu'&&!el('setup').open&&musicOn&&score.paused)syncMusic()}
  addEventListener('pointerdown',unlock,true)

@@ -1,7 +1,6 @@
 // Keep selected songs in a local IndexedDB store, separate from the distributable game.
 import actionMusic from './action.mp3'
 import calmMusic from './dusk.mp3'
-export const musicTest=document.documentElement.hasAttribute('data-music-test')
 const slots=['action','calm']
 const defaults={action:{preset:'action',name:'破空'},calm:{preset:'calm',name:'晚霞'}}
 const tracks={action:actionMusic,calm:calmMusic}
@@ -22,7 +21,7 @@ function publish(id,value){
 }
 function database(){
  return new Promise((resolve,reject)=>{
- const r=indexedDB.open(musicTest?'qinghai-music-test-v1':'dusk-sky-local-music',1)
+ const r=indexedDB.open('dusk-sky-local-music',1)
  r.onupgradeneeded=()=>r.result.createObjectStore('tracks')
  r.onerror=r.onblocked=()=>reject(Error('storage'))
  r.onsuccess=()=>resolve(r.result)
@@ -39,7 +38,7 @@ async function transact(batch){
  for(const [id,v] of Object.entries(batch))if(v)store.put(v,id);else store.delete(id)
  }else for(const id of slots){
  const r=store.get(id)
- r.onsuccess=()=>{if(r.result?.blob instanceof Blob)data[id]=r.result;else if(musicTest&&slots.includes(r.result?.preset))data[id]=defaults[r.result.preset]}
+ r.onsuccess=()=>{if(r.result?.blob instanceof Blob)data[id]=r.result;else if(slots.includes(r.result?.preset))data[id]=defaults[r.result.preset]}
  }
  })
  }finally{db.close()}
@@ -50,26 +49,19 @@ function stop(){
 }
 function paint(){
  for(const id of slots){
- const item=current(id)
  const n=$(id+'Name')
- if(musicTest){
  const song=selected(id)
  n.replaceChildren()
  for(const k of slots)n.add(new Option('内置 · '+defaults[k].name,k))
  if(song.blob)n.add(new Option(song.name,'local'))
  n.value=song.preset||'local';n.title=song.name
  $(id+'Drop').disabled=song.preset===id
- continue
  }
- n.textContent=item?item.name:id==='action'?'内置曲目 · 破空':'内置曲目 · 晚霞'
- n.title=n.textContent
- $(id+'Drop').disabled=$(id+'Play').disabled=!item
- }
- $('exchange').disabled=musicTest?selected('action')===selected('calm'):!current('action')&&!current('calm')
- if(musicTest)$('sourceNote').hidden=!slots.some(id=>isAmbre(selected(id).name)||isCombat(selected(id).name))
+ $('exchange').disabled=selected('action')===selected('calm')
+ $('sourceNote').hidden=!slots.some(id=>isAmbre(selected(id).name)||isCombat(selected(id).name))
 }
 export function resetSongs(){stop();edited={action:null,calm:null};paint()}
-export function beginSongs(){if(musicTest)$('score').pause();editing=true;edited={};paint()}
+export function beginSongs(){$('score').pause();editing=true;edited={};paint()}
 export function stopSongs(){editing=false;stop();edited={}}
 export function saveSongs(){
  stop()
@@ -99,18 +91,13 @@ async function readTrack(file){
  return {name:file.name,blob}
 }
 export function library(sync,volume,setMix){
- if(musicTest){
  for(const id of slots){
- const menu=document.createElement('select')
- menu.id=id+'Name'
- menu.setAttribute('aria-label',id==='action'?'竞技模式曲目':'自由飞行曲目')
- $(menu.id).replaceWith(menu)
+ const menu=$(id+'Name')
  menu.onchange=()=>{
  if(!slots.includes(menu.value))return
  stop();edited[id]=menu.value===id?null:defaults[menu.value];setMix('auto');paint()
  }
  }
- $('songs').querySelector('p').textContent='竞技模式包括混战、小队空战、穿越计时和狗斗。导入的音频只保存在当前浏览器，不会上传。'
  const pair=$('pairFiles')
  $('pairPick').onclick=()=>pair.click()
  pair.onchange=async()=>{
@@ -129,7 +116,6 @@ export function library(sync,volume,setMix){
  }catch{
  if(edited===draft)$('hint').textContent='有文件无法播放，原来的两首曲目均已保留。'
  }finally{pending=false;$('saveSetup').disabled=false}
- }
  }
 
  transact().then(data=>{
@@ -158,11 +144,11 @@ export function library(sync,volume,setMix){
  if(edited===draft)$('hint').textContent='浏览器无法播放该文件。请选可直接播放的 MP3、FLAC、WAV 或 M4A。'
  }finally{pending=false;$('saveSetup').disabled=false}
  }
- $(id+'Drop').onclick=()=>{stop();edited[id]=null;if(musicTest)setMix('auto');paint();$('hint').textContent='保存后将恢复内置曲目，原文件不受影响。'}
+ $(id+'Drop').onclick=()=>{stop();edited[id]=null;setMix('auto');paint();$('hint').textContent='保存后将恢复内置曲目，原文件不受影响。'}
  play.onclick=()=>{
  const playing=play.textContent==='停止'
  stop()
- if(playing||(!musicTest&&!current(id)))return
+ if(playing)return
  const item=selected(id)
  if(item.blob)previewURL=URL.createObjectURL(item.blob)
  const a=preview=new Audio(previewURL||tracks[item.preset])
@@ -174,13 +160,9 @@ export function library(sync,volume,setMix){
  }
  $('exchange').onclick=()=>{
  stop()
- if(musicTest){
  const [a,b]=slots.map(selected)
  edited.action=b.preset==='action'?null:b;edited.calm=a.preset==='calm'?null:a
- setMix('auto');paint();return
- }
- const [a,b]=slots.map(current)
- edited.action=b||null;edited.calm=a||null;paint()
+ setMix('auto');paint()
  }
  $('setup').addEventListener('close',stopSongs)
  $('setup').querySelector('nav').addEventListener('click',stop)

@@ -2,11 +2,11 @@
 
 在八机混战里抢下最后一次击落，贴着海面穿过桥下的光环，或关掉仪表，在月光下绕海湾飞一圈。
 
-**[下载完整版 ZIP · 单机和局域网联机](https://github.com/1cupwater/qinghai-bay/releases/latest/download/Qinghai-Bay.zip)**　　[下载单机 HTML · 直接试玩](https://github.com/1cupwater/qinghai-bay/releases/latest/download/Qinghai-Bay.html)　　[版本记录](https://github.com/1cupwater/qinghai-bay/releases)
+[![下载游戏](docs/download.svg)](https://github.com/1cupwater/qinghai-bay/releases/latest/download/Qinghai-Bay.zip)
 
-**[下载音乐测试版 HTML](https://github.com/1cupwater/qinghai-bay/releases/download/v1.4.0-music.1/Qinghai-Bay-Music.html)**　[查看配乐设置](#音乐测试版)　·　支持一次导入两首本地音乐，独立于正式版。
+**在电脑上解压下载的压缩包，双击「晴海湾.html」就能玩。** 单机无需安装，联机工具和音乐设置也在同一个包里。
 
-单机只需要电脑、键鼠和支持 WebGL 2 的浏览器。下载 HTML 后直接打开即可。如果下载的是 ZIP，先全部解压，再双击 **晴海湾.html**。第一次玩，建议先去**自由飞行**练转向和滚转，想直接开打就选**自由混战**，把难度调到「休闲」。
+第一次玩？选 **自由飞行**，移动鼠标转向，按住 **Shift** 加力。想直接开打，选 **自由混战**，难度调到「休闲」。
 
 ![晴海湾游戏内的日落、海湾与加力飞行](docs/flight.jpg)
 
@@ -79,7 +79,7 @@
 
 ## 和朋友开一局
 
-1. **房主**用 Windows 电脑安装 Node.js 20 或更新版本。下载并解压完整版 ZIP，双击「晴海湾-双人开房.cmd」，保持开房窗口运行。
+1. **房主**用 Windows 电脑安装 Node.js 20 或更新版本。在解压后的文件夹里双击「晴海湾-双人开房.cmd」，保持开房窗口运行。
 2. **邀请朋友**时点「复制邀请」，把访客地址发给对方。地址栏中的房主专用链接请自己保留。
 3. **朋友**在同一可信局域网内用电脑浏览器打开邀请地址，无需安装游戏。双方选好战机，分别点击「准备起飞」。
 
@@ -98,20 +98,21 @@
 
 画质默认自动调节。飞行中可看左上角帧率。如果加力没反应，在「操控与声音 → 飞行」直接按 Shift 测试输入，或使用屏幕左侧标注的备用键。
 
-[完整飞行手册](PLAY.txt) · [局域网说明](SESSION.md)
+## 更换音乐
 
-## 音乐测试版
+大厅和自由飞行默认播放《晚霞》，竞技模式默认播放《破空》。想用自己的歌，打开 **操控与声音 → 音乐选择**，点「同时导入两首」或逐首选择，试听后点「保存设置」。音频只保存在当前浏览器。
 
-下载并打开上方的音乐测试版，进入「操控与声音 → 音乐选择」，点击「同时导入两首」。选好本机音频，核对曲目后点「保存设置」。也可以按模式逐首选择自己的配乐。音频仅保存在当前浏览器。
+<details>
+<summary>如何让大厅播放《Ambre》？</summary>
 
-| 场景 | 导入两首指定曲目后的默认配乐 |
-| --- | --- |
-| 机库大厅、自由飞行 | Else《Ambre》 |
-| 自由混战、小队空战、穿越计时、狗斗 | Elliot Malik《Buckshot Roulette》 |
+导入本机的 Else《Ambre》和 Elliot Malik《Buckshot Roulette》，保留文件名里的歌名。游戏会把前者分给大厅和自由飞行，后者分给其余四种模式。交换对局配乐后，大厅仍优先播放《Ambre》。下载包不含这两首录音。
 
-通过文件名识别曲目，请保留歌名。交换对局配乐后，大厅仍优先播放《Ambre》。公开版不附带以上两首录音，未导入时使用游戏内置配乐。若浏览器拦截自动播放，点击大厅或按键即可启动音乐。
+如果进入大厅时没有声音，点击页面或按一下键，让浏览器允许播放。
 
-## 技术与开发
+</details>
+
+<details>
+<summary>开发与技术说明</summary>
 
 JavaScript 编写，Three.js 与 WebGL 2 渲染 3D 场景，Canvas 2D 绘制仪表。飞行、AI、碰撞和对战规则由项目实现。局域网使用 Node.js 与 WebSocket 同步。仓库提供下载，真人对战由房主电脑运行。
 
@@ -126,4 +127,6 @@ npm test
 
 成品位于仓库根目录的 `outputs/`。构建会将模型代码、天空和内置配乐一起打进单个 HTML，单机运行不需要服务器。
 
-[构建与测试](BUILD.md) · [开发交接](HANDOFF.md) · [协作说明](AGENTS.md)
+构建与测试见 `BUILD.md`，联机说明见 `SESSION.md`，协作前请阅读 `AGENTS.md` 和 `HANDOFF.md`。
+
+</details>

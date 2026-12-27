@@ -103,20 +103,19 @@ footer{align-items:end;bottom:3.4vh}#hangar{align-items:center;display:flex;text
 .duelOption strong{font-size:20px}.duelOption small{color:#cbd9ee;font-size:14px}.duelOption span{grid-area:1/2/3/3;font:italic 900 17px Arial;color:#ffc076}
 .duelOption:hover,.duelOption:focus-visible{border-color:#ffb05b;background:#ffaf421a}
 #lanHelp strong{color:#ffca86}#lanBack{padding-left:0}
-#musicImport{display:none}
-[data-music-test] #musicImport{display:flex;align-items:center;justify-content:space-between;gap:10px;border-left:3px solid #ffb15d;background:#ffb15d13;color:#ffe4c0;margin-bottom:10px;padding:8px 12px}
+#musicImport{display:flex;align-items:center;justify-content:space-between;gap:10px;border-left:3px solid #ffb15d;background:#ffb15d13;color:#ffe4c0;margin-bottom:10px;padding:8px 12px}
 #musicImport small{display:block;margin-top:4px;color:#cfd8ee}
 #sourceNote{color:#ffd092;font-size:13px;margin-bottom:9px}
-[data-music-test] #songs .song{padding:10px 0;gap:8px}
-[data-music-test] #songs select{font:14px Arial,"Microsoft YaHei",sans-serif;padding:7px}
-[data-music-test] .song select{max-width:100%;margin-top:5px;width:100%;color:#ffd1a0}
-[data-music-test] #songs p{margin:8px 0}
-[data-music-test] #songs button{padding:8px;white-space:nowrap}
-@media(max-width:640px){[data-music-test] .song{flex-wrap:wrap}[data-music-test] .song div{flex-basis:100%}}
+#songs .song{padding:10px 0;gap:8px}
+#songs select{font:14px Arial,"Microsoft YaHei",sans-serif;padding:7px}
+.song select{max-width:100%;margin-top:5px;width:100%;color:#ffd1a0}
+#songs p{margin:8px 0}
+#songs button{padding:8px;white-space:nowrap}
+@media(max-width:640px){.song{flex-wrap:wrap}.song div{flex-basis:100%}}
 </style></head>
 <body>
 <canvas id="screen"></canvas><canvas id="hud"></canvas><aside id="edgeKeys" hidden aria-label="键位提示"><div class="port"></div><div class="starboard"></div></aside>
-<section id="menu"><header><b><i class="wing"></i><span id="num">07</span> &nbsp; / &nbsp; FLIGHT CLUB　·　1.4</b></header>
+<section id="menu"><header><b><i class="wing"></i><span id="num">07</span> &nbsp; / &nbsp; FLIGHT CLUB　·　1.5</b></header>
 <div id="external" hidden></div><div id="home"><h1>晴海湾</h1><div class="en">QINGHAI BAY</div>
 <div id="choices"><button data-mode="solo" class="on">自由混战</button><button data-mode="team">小队空战</button><button data-mode="race">穿越计时</button><button data-mode="free">自由飞行</button><button id="duel">1V1 狗斗</button></div>
 <div id="invite" hidden><input id="inviteUrl" aria-label="朋友的加入地址" readonly><button id="copyInvite">复制邀请</button></div>
@@ -137,10 +136,10 @@ footer{align-items:end;bottom:3.4vh}#hangar{align-items:center;display:flex;text
 <dialog id="setup" aria-labelledby="setupTitle">
 <div class="settingsTop"><div><b><i class="wing"></i>FLIGHT CONFIG</b><h2 id="setupTitle">操控与声音</h2></div>
 <label>键位预设　<select id="layout"><option value="0">经典 · 鼠标转向</option><option value="1">WASD 转向</option><option value="-1" disabled>自定义</option></select></label></div>
-<nav role="tablist"><button data-tab role="tab">飞行</button><button data-tab role="tab">作战与计时</button><button data-tab role="tab">镜头与系统</button><button data-tab role="tab">声音与手感</button><button data-tab role="tab">本地音乐</button></nav>
+<nav role="tablist"><button data-tab role="tab">飞行</button><button data-tab role="tab">作战与计时</button><button data-tab role="tab">镜头与系统</button><button data-tab role="tab">声音与手感</button><button data-tab role="tab">音乐选择</button></nav>
 <div id="hint" role="status"></div><div id="bindlist"></div>
 <div id="options" hidden>
-<label>背景配乐<select id="mix"><option value="auto">跟随模式</option><option value="both">两首轮播</option><option value="action">固定 · 空战曲</option><option value="calm">固定 · 飞行曲</option></select></label>
+<label>背景配乐<select id="mix"><option value="auto">跟随模式</option><option value="both">两首轮播</option><option value="action">固定 · 竞技曲</option><option value="calm">固定 · 飞行曲</option></select></label>
 <label>配乐音量<input type="range" id="volume"><output></output></label>
 <label>音效音量<input type="range" id="effects"><output></output></label>
 <label>加速变焦<input type="range" id="zoom"><output></output></label>
@@ -150,15 +149,15 @@ footer{align-items:end;bottom:3.4vh}#hangar{align-items:center;display:flex;text
 <label>反转鼠标俯仰<input type="checkbox" id="invert"></label>
 </div>
 <div id="songs" hidden>
-<div id="musicImport"><div><strong>大厅配乐 · Ambre</strong><small>导入后生效，未导入时播放内置曲目《晚霞》。</small></div>
+<div id="musicImport"><div><strong>大厅配乐</strong><small>默认播放《晚霞》。导入《Ambre》后优先播放它。</small></div>
 <input type="file" id="pairFiles" hidden multiple accept=".mp3,.m4a,.wav,.flac,.ogg,.aac,.opus">
 <button id="pairPick">同时导入两首</button></div>
-<div id="sourceNote" hidden>网络测试曲目　·　这个来源于网络，仅供游戏测试使用</div><div class="pair"><label>播放方式　<select id="order"><option value="auto">跟随模式</option><option value="both">两首轮播</option><option value="action">固定 · 空战曲</option><option value="calm">固定 · 飞行曲</option></select></label><button id="exchange">⇄　交换曲目</button></div>
-<div class="song"><div><strong>空战与计时</strong><span id="actionName"></span></div>
-<input type="file" id="actionFile" accept=".mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" hidden><button id="actionPick">选择音乐</button><button id="actionPlay">试听</button><button id="actionDrop">移除</button></div>
-<div class="song"><div><strong>自由飞行</strong><span id="calmName"></span></div>
-<input type="file" id="calmFile" accept=".mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" hidden><button id="calmPick">选择音乐</button><button id="calmPlay">试听</button><button id="calmDrop">移除</button></div>
-<p>支持 MP3、WAV、FLAC 等浏览器能播放的音频。保存后只在当前浏览器保留副本，不上传。<br>如使用其他播放器，请按 N 关闭游戏内的配乐。</p></div>
+<div id="sourceNote" hidden>网络测试曲目　·　这个来源于网络，仅供游戏测试使用</div><div class="pair"><label>播放方式　<select id="order"><option value="auto">跟随模式</option><option value="both">两首轮播</option><option value="action">固定 · 竞技曲</option><option value="calm">固定 · 飞行曲</option></select></label><button id="exchange">⇄　交换曲目</button></div>
+<div class="song"><div><strong>竞技模式</strong><select id="actionName" aria-label="竞技模式曲目"></select></div>
+<input type="file" id="actionFile" accept=".mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" hidden><button id="actionPick">选择音乐</button><button id="actionPlay">试听</button><button id="actionDrop">重置</button></div>
+<div class="song"><div><strong>自由飞行</strong><select id="calmName" aria-label="自由飞行曲目"></select></div>
+<input type="file" id="calmFile" accept=".mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" hidden><button id="calmPick">选择音乐</button><button id="calmPlay">试听</button><button id="calmDrop">重置</button></div>
+<p>竞技模式包括混战、小队空战、穿越计时和狗斗。导入的音频只保存在当前浏览器，不会上传。</p></div>
 <div class="saveBar"><label id="hintSwitch"><input type="checkbox" id="hints">屏幕边缘键位提示<small id="hintKey"></small></label><label id="unlimitedSwitch" title="空战生效，所有战机持续射击不会过热，耐久提高 50%"><input type="checkbox" id="unlimited"><span>无限航炮<small id="unlimitedNote"></small></span></label><button id="defaults">恢复默认</button><button id="cancelSetup">取消</button><button id="saveSetup" class="go">保存设置</button></div>
 <div id="catcher" hidden></div>
 </dialog>

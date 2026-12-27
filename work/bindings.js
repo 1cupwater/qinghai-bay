@@ -1,4 +1,4 @@
-import {library,beginSongs,saveSongs,musicTest,resetSongs} from './jukebox.js'
+import {library,beginSongs,saveSongs,resetSongs} from './jukebox.js'
 // The simulation receives logical actions only. Bindings live on this device.
 const groups=[
  [['ArrowUp','抬头'],['ArrowDown','俯冲'],['ArrowLeft','左转'],['ArrowRight','右转'],['KeyW','加速'],['KeyS','减速'],['KeyA','左滚转'],['KeyD','右滚转'],['ShiftLeft','加力'],['KeyR','追击 / 领航']],
@@ -23,13 +23,12 @@ standard.KeyF=['KeyO']
 standard.ShiftLeft=['ShiftLeft','KeyZ']
 const direct={...standard,ArrowUp:['KeyW'],ArrowDown:['KeyS'],ArrowLeft:['KeyA'],ArrowRight:['KeyD'],KeyA:['KeyQ'],KeyD:['KeyE'],KeyQ:['Tab'],KeyW:['ArrowUp'],KeyS:['ArrowDown']}
 const presets=[standard,direct]
-const storage=musicTest?'qinghai.public.music.v1':'dusk.controls.v1'
+const storage='dusk.controls.v1'
 const initial={layoutVersion:2,showFPS:true,map:standard,mix:'auto',volume:32,effects:80,motion:70,zoom:85,sensitivity:100,invert:false,hints:true,unlimited:false}
 function load(){
  try{
- const local=localStorage.getItem(storage)
- const v=JSON.parse(local||localStorage.getItem('dusk.controls.v1'))
- if(musicTest&&!local&&v)v.mix='auto'
+ const v=JSON.parse(localStorage.getItem(storage)||localStorage.getItem('qinghai.public.music.v1'))
+ if(!v)return JSON.parse(JSON.stringify(initial))
  if(!Object.hasOwn(v.map,'KeyH')){
  const taken=Object.values(v.map).flat()
  const available=[...'HUIOYZE1234567890BCFGJKLMNPQRTVWXASD'].map(c=>/^[0-9]$/.test(c)?'Digit'+c:'Key'+c)
@@ -79,11 +78,7 @@ export function setup(onChange,sync,volume){
  const tabs=[...dlg.querySelectorAll('[data-tab]')],options=$('options')
  const copy=v=>JSON.parse(JSON.stringify(v))
  let tab=0,draft,waiting=null
- const tips=['直接按键可测试输入。点选键位后可改键，加力的两个键均可单独使用。','航炮和导弹各可绑定两个按键，任意一个都能开火。','Esc 暂停和 Enter 确认是固定键，其他操作可以自由调整。','在「本地音乐」中可替换空战曲和飞行曲。','选两首本机音频，按模式播放或轮播。未选曲目时使用内置配乐。']
- if(musicTest){
- tips[3]='在「音乐选择」中可以更换竞技曲和自由飞行曲。'
- tips[4]='导入两首可自动配对，也可以逐首选择。试听后点击「保存设置」。'
- }
+ const tips=['直接按键可测试输入。点选键位后可改键，加力的两个键均可单独使用。','航炮和导弹各可绑定两个按键，任意一个都能开火。','Esc 暂停和 Enter 确认是固定键，其他操作可以自由调整。','在「音乐选择」中可以更换竞技曲和自由飞行曲。','导入两首可自动配对，也可以逐首选择。试听后点击「保存设置」。']
  function render(msg){
  waiting=null
  $('hintKey').textContent=label(draft.map.KeyH[0])
@@ -159,7 +154,7 @@ export function setup(onChange,sync,volume){
  $('layout').onchange=e=>{
  draft.map=copy(presets[Number(e.target.value)]);tab=0;render('已载入预设。点「保存设置」后生效。')
  }
- $('defaults').onclick=()=>{draft=copy(initial);if(musicTest)resetSongs();populate();render('已恢复默认键位和声音参数。保存后生效。')}
+ $('defaults').onclick=()=>{draft=copy(initial);resetSongs();populate();render('已恢复默认键位和声音参数。保存后生效。')}
  $('cancelSetup').onclick=()=>dlg.close()
  $('saveSetup').onclick=async()=>{
  const pending=saveSongs()
