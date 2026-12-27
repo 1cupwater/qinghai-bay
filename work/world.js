@@ -40,21 +40,27 @@ export function world(scene){
  float ripple=noise(q*.21+time*.3)*.54+noise(q-vec2(time,0))*.30+noise(q*2.4+time)*.16;
  float wide=noise(q*.038+time*.1);
  float fres=pow(1.+v.y,4.);
- vec3 col=mix(vec3(.055,.21,.36),vec3(.30,.47,.59),wide*.66+ripple*.32);
- col+=vec3(.43,.19,.17)*fres*(.36+ripple);
+ float band=wide*.66+ripple*.32;
+ float celBand=smoothstep(.24,.31,band)*.34+smoothstep(.50,.57,band)*.36+smoothstep(.74,.81,band)*.30;
+ vec3 col=mix(vec3(.055,.21,.37),vec3(.28,.48,.62),mix(band,celBand,.46));
+ col+=vec3(.42,.20,.19)*fres*(.34+.68*celBand);
  float sun=length(normalize(v.xz)-vec2(-.491,-.871));
  float beach=texture2D(shore,w.xz/8000.+.5).r;
  float shallow=1.-smoothstep(.46,.84,beach+.02*ripple);
- col=mix(col,vec3(.14,.51,.62)*(.63+.61*wide),shallow*.77);
- float l=beach+.07*(ripple-.5);
- float foam=(1.-smoothstep(.48,.56,l))*.81+(.3+.3*sin(320.*l-clock*2.5))*shallow*smoothstep(.50,.60,ripple);
- col=mix(col,vec3(.76,.88,.95),min(foam,.9));
- float beam=exp(-sun*8.2);
- float spark=smoothstep(.735,.78,ripple);
- col+=vec3(.48,.44,.45)*spark;
- col+=mix(vec3(.85,.38,.14),vec3(.65),weight(2.)+weight(3.))*beam*(.14+fres+max(0.,ripple-.38)*3.);
- col+=vec3(1.,.78,.35)*smoothstep(.63,.70,ripple+.16*beam)*exp(-sun*10.)*2.;
- col=mix(col,vec3(.98,.64,.64),smoothstep(1700.,9200.,d));
+ col=mix(col,vec3(.13,.52,.64)*(.66+.52*wide),shallow*.78);
+ float l=beach+.06*(ripple-.5);
+ float foam=(1.-smoothstep(.48,.55,l))*.82+(.28+.28*sin(280.*l-clock*2.4))*shallow*smoothstep(.52,.60,ripple);
+ col=mix(col,vec3(.82,.92,.97),min(foam,.9));
+ float beam=exp(-sun*7.4);
+ vec2 stripUV=w.xz*vec2(.045,.28)+vec2(time*.22,-time*.08);
+ float sheet=noise(stripUV)*.62+noise(stripUV*2.3-vec2(time*.3,0.))*.38;
+ float shimmer=smoothstep(.59,.65,sheet+.24*beam)*exp(-sun*9.2);
+ float softSpec=smoothstep(.68,.73,sheet)*(.26+.74*beam)*(1.-smoothstep(2400.,7600.,d));
+ vec3 glintCol=mix(vec3(1.,.78,.42),vec3(.84,.93,1.),weight(2.)*.55+weight(3.)*.92);
+ col+=mix(vec3(.88,.42,.18),vec3(.68,.76,.88),weight(2.)*.65+weight(3.)*.9)*beam*(.15+fres*.9);
+ col+=glintCol*(shimmer*1.75+softSpec*.32);
+ vec3 horMist=mix(vec3(.96,.66,.62),vec3(.68,.84,.96),weight(2.)*.85);
+ col=mix(col,horMist,smoothstep(1800.,9000.,d));
  gl_FragColor=vec4(waterGrade(col),1.);
  }`}))
  sea.rotation.x=-Math.PI/2;scene.add(sea)
@@ -67,7 +73,7 @@ export function world(scene){
  let h=(180+k*160+Math.sin(a*9+k)*120+Math.sin(a*21+k)*55+rnd()*135)
  let top=[Math.sin(a)*r,h,Math.cos(a)*r],bot=[top[0]*.86,-60,top[2]*.86]
  if(!i)first=[top,bot];if(i===180)[top,bot]=first
- if(i)batch.quad(prev,top,bot,base,[0x45456b,0x665078,0x996a83][k],.7+rnd()*.37)
+ if(i)batch.quad(prev,top,bot,base,[0x52587e,0x73638d,0xa17c98][k],.76+rnd()*.28)
  prev=top;base=bot
  }}
  const tiles=new Map()
@@ -209,8 +215,8 @@ export function world(scene){
  const mask=new T.CanvasTexture(shade);mask.flipY=false
  terrainMeshes[0].material.onBeforeCompile=shader=>{
  shader.uniforms.shadowMask={value:mask}
- shader.vertexShader='varying vec2 groundUV;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n groundUV=position.xz/8000.+.5;')
- shader.fragmentShader='varying vec2 groundUV; uniform sampler2D shadowMask;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=pow(texture2D(shadowMask,groundUV).rgb,vec3(1.42));')
+ shader.vertexShader='varying vec2 groundUV; varying float groundY; varying float camDist;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n groundUV=position.xz/8000.+.5; groundY=position.y; camDist=length((modelMatrix*vec4(position,1.)).xyz-cameraPosition);')
+ shader.fragmentShader='varying vec2 groundUV; varying float groundY; varying float camDist; uniform sampler2D shadowMask;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=pow(texture2D(shadowMask,groundUV).rgb,vec3(1.42));\n float aerial=smoothstep(1400.,6200.,camDist)*(1.-.42*smoothstep(60.,480.,groundY));\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.88,.98),aerial*.28);')
  }
  // Cull terrain outside the camera without changing collision geometry or the shoreline.
  for(const tile of tiles.values()){

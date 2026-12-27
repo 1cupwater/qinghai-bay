@@ -34,7 +34,7 @@ export function courseView(scene){
  scene.add(...rings)
  const echoes=fleet.map(spec=>{
  let o=jet(false,spec.paint,spec),mat=new T.MeshBasicMaterial({color:0xb9fbff,opacity:.34,transparent:true,depthWrite:false,side:T.DoubleSide})
- o.traverse(c=>{if(c.isSprite||c.material?.isShaderMaterial)c.visible=false;else if(c.isMesh)c.material=mat})
+ o.traverse(c=>{if(c.isSprite||(c.material?.isShaderMaterial&&!c.userData?.body))c.visible=false;else if(c.isMesh)c.material=mat})
  scene.add(o);return o
  })
  return race=>{
@@ -68,7 +68,7 @@ export function raceHUD(g,W,H,b,c,draw){
  if(!gate)return
  for(let i=0;i<r.gates.length;i++){
  let stride=Math.min(24,W*.37/r.gates.length),lx=x+(i-r.gates.length/2)*stride
- line(lx,45,lx+stride-4,45,i<j?amber:i===j?cream:'#fff7',i===j?7:4)
+ line(lx,45,lx+stride-4,45,i<j?amber:i===j?cream:'#ffffff55',i===j?5:2.5)
  }
  if(r.count>0){
  text('按顺序穿越橙色光环',x,y-124,21)
@@ -98,8 +98,8 @@ export function raceHUD(g,W,H,b,c,draw){
  function xy(v){return [137+188*(v.x-fixed[0])/fixed[2],H-131+188*(v.z-fixed[1])/fixed[2]]}
  for(let n=1;n<coords.length;n++){
  let a=xy(coords[n-1]),d=xy(coords[n])
- line(...a,...d,n<=j?amber:'#ffffffb8',2.5)
- ring(...d,n===j+1?6:2.4,n===j+1?amber:cream,2)
+ line(...a,...d,n<=j?amber:'#ffffff88',1.8)
+ ring(...d,n===j+1?5.5:2,n===j+1?amber:cream,1.5)
  }
  g.save();g.translate(...xy(u.pos));g.rotate(u.yaw);text('▲',0,0,20,blue);g.restore()
 }

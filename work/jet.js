@@ -4,7 +4,7 @@ import {ambient,blendColor} from './weather.js'
 function planeShade(b,player){
  const o=b.mesh()
  o.geometry.computeVertexNormals()
- if(!player)return o
+ o.userData.body=true
  // Face normals are unshared, preserving short hard shadows on the curved panels.
  o.material.dispose()
  o.material=new T.ShaderMaterial({
@@ -35,8 +35,8 @@ function planeShade(b,player){
  float rim=pow(1.-facing,3.6);
  float spec=pow(max(dot(n,normalize(v+sun)),0.),28.);
  vec3 gold=vec3(1.,.58,.21);
- c+=vec3(.005,.007,.019)+(rim*.51+spec*.37)*gold*smoothstep(-.01,.49,l);
- if(abs(P.x)<.82&&P.y>1.02&&P.z<.14&&base.b>base.r){
+ c+=vec3(.005,.007,.019)+(rim*${player?'.51':'.40'}+spec*${player?'.37':'.24'})*gold*smoothstep(-.01,.49,l);
+ ${player?`if(abs(P.x)<.82&&P.y>1.02&&P.z<.14&&base.b>base.r){
  float f=pow(1.-facing,1.5);
  c=mix(vec3(.021,.026,.064),vec3(.27,.22,.36),f);
  c+=.66*gold*pow(max(0.,dot(reflect(-v,n),sun)),3.);
@@ -46,7 +46,7 @@ function planeShade(b,player){
  float glow=1.-smoothstep(.0,.17,abs(P.z-(-3.35+abs(P.x)*.706)));
  c+=gold*.62*glow*smoothstep(.0,.26,l);
  c*=mix(.64,1.,smoothstep(1.95,2.83,abs(P.x)));
- }
+ }`:''}
  c*=mix(vec3(1.),skyTint,.82);
  if(P.z>5.47&&base.r>.5)c=base*1.21;
  gl_FragColor=vec4(c,1.);
@@ -156,7 +156,7 @@ export function jet(player,color=0xdf2725,spec=null){
  model.add(num)}
  }
  model.burn=(amount,t,tone=0)=>{
- if(player)blendColor(skin.material.uniforms.skyTint.value,ambient,tone)
+ blendColor(skin.material.uniforms.skyTint.value,ambient,tone)
  let f=3.67+amount*4.26+.28*Math.sin(t*68);for(let [fl,h] of fires){fl.material.uniforms.thrust.value=amount;h.material.color.setRGB(1-amount*.8,.16+amount*.46,.02+amount*.98);fl.scale.y=f;fl.position.z=5.58+f*.5;h.scale.setScalar(2.14+f*.195)}}
  return model
 }

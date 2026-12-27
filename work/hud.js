@@ -15,18 +15,18 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  }
  g.save();g.scale(sc,sc);W/=sc;H/=sc
  let x=W/2,y=H/2,w='#fff9f2',orange='#ffab42',red='#ff5847',ally='#61edfa'
- g.shadowColor=fine?'#0b1031ad':'#0b103199';g.shadowBlur=fine?5:0;g.shadowOffsetY=1.5;g.lineJoin='round'
+ g.shadowColor=fine?'#0a102988':'#0a102966';g.shadowBlur=fine?3.5:0;g.shadowOffsetY=1;g.lineJoin='round'
  function text(str,a,d,size=17,col=w,align='center',num=false){
- g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;g.font=(num?'italic 900 ':'bold ')+size+'px Arial,"Microsoft YaHei"';if(size<=19){g.lineWidth=2.6;g.strokeStyle='#16142644';g.strokeText(str,a,d)}g.fillText(str,a,d)
+ g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;g.font=(num?'italic 900 ':'bold ')+size+'px Arial,"Microsoft YaHei"';if(size<=19){g.lineWidth=1.6;g.strokeStyle='#12162b30';g.strokeText(str,a,d)}g.fillText(str,a,d)
  }
- function line(a,d,endX,endY,col=w,sz=1.4){
+ function line(a,d,endX,endY,col=w,sz=1.1){
  g.lineWidth=sz;g.strokeStyle=col;g.beginPath();g.moveTo(a,d);g.lineTo(endX,endY);g.stroke()
  }
- function ring(a,d,r,col=w,l=1,start=0,end=tau){
+ function ring(a,d,r,col=w,l=.9,start=0,end=tau){
  g.strokeStyle=col;g.lineWidth=l;g.beginPath();g.arc(a,d,r,start,end);g.stroke()
  }
- function bar(a,d,L,p,col,sz=4){
- g.fillStyle='#13193288';g.fillRect(a,d,L,sz);g.fillStyle=col;g.fillRect(a,d,L*clamp(p,0,1),sz)
+ function bar(a,d,L,p,col,sz=3){
+ g.fillStyle='#0f173052';g.fillRect(a,d,L,sz);g.fillStyle=col;g.fillRect(a,d,L*clamp(p,0,1),sz)
  }
  if(prefs.showFPS&&fps)text(fps+' FPS',42,b.race?110:b.unlimited?134:108,14,fps<45?'#ffbc78':'#fff9f2','left',true)
  if(b.race)raceHUD(g,W,H,b,c,{text,bar,line,ring})
@@ -48,10 +48,10 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  g.restore();return
  }
  let rx=117,ry=H-116
- g.fillStyle='#141a3e44';g.beginPath();g.arc(rx,ry,78,0,tau);g.fill()
- for(let r of [27,52,78])ring(rx,ry,r,r===78?w:'#ffffff65')
- line(rx-78,ry,rx+78,ry,'#ffffff72');line(rx,ry-78,rx,ry+78,'#ffffff72')
- text('▲',rx,ry,17)
+ g.fillStyle='#0e17332b';g.beginPath();g.arc(rx,ry,78,0,tau);g.fill()
+ for(let r of [27,52,78])ring(rx,ry,r,r===78?'#fff9f28c':'#ffffff30',r===78?1:.75)
+ line(rx-78,ry,rx+78,ry,'#ffffff30',.75);line(rx,ry-78,rx,ry+78,'#ffffff30',.75)
+ text('▲',rx,ry,15,'#fff9f2dd')
  for(let v of b.units){
  if(u===v||v.dead)continue
  let d=v.pos.clone().sub(u.pos),a=Math.atan2(d.x,-d.z)-u.yaw,R=Math.min(73,d.length()/35),D=d.length()
@@ -71,18 +71,18 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  }continue
  }
  if(locks.includes(v)){
- g.save();g.strokeStyle='#78fff1';g.lineWidth=2
- g.strokeRect(px-14,py-14,28,28);g.restore()
+ g.save();g.strokeStyle='#78fff1cc';g.lineWidth=1.4
+ g.strokeRect(px-13,py-13,26,26);g.restore()
  }
- if(!focus){ring(px,py,6,color,2);if(D<950)text(v.name,px,py-18,13,color);continue}
+ if(!focus){ring(px,py,5.5,color,1.4);if(D<950)text(v.name,px,py-18,13,color);continue}
  let r=clamp(21+4800/D,23,57)
  for(let i of [1,-1])for(let j of [1,-1]){
- line(px+i*r,py+j*r,px+i*(r-10),py+j*r,color,2.7)
- line(px+i*r,py+j*r,px+i*r,py+j*(r-10),color,2.7)
+ line(px+i*r,py+j*r,px+i*(r-10),py+j*r,color,1.8)
+ line(px+i*r,py+j*r,px+i*r,py+j*(r-10),color,1.8)
  }
- bar(px-32,py-r-10,64,v.life/v.maxLife,color,3)
+ bar(px-32,py-r-10,64,v.life/v.maxLife,color,2.5)
  text((b.local.blocked?'遮挡　':v.immune>0?'保护　':'')+v.name+'  '+Math.round(D)+' m',px,py-r-24,14)
- if(b.local.lock>0)ring(px,py,r*.82,orange,2,-tau/4,tau*(b.local.lock-.25))
+ if(b.local.lock>0)ring(px,py,r*.82,orange,1.5,-tau/4,tau*(b.local.lock-.25))
  if(!looking&&!b.local.blocked&&!v.immune&&D<1250){
  const lead=gunLead(u,v)?.project(c)
  if(lead&&lead.z<1&&Math.abs(lead.x)<.92&&Math.abs(lead.y)<.86){
@@ -90,9 +90,9 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  if(len>r+22){
  const lx=px+dx,ly=py-dy
  g.save();g.setLineDash([3,6])
- line(px+dx*(r+4)/len,py-dy*(r+4)/len,lx,ly,'#fff9cca8',1.5)
+ line(px+dx*(r+4)/len,py-dy*(r+4)/len,lx,ly,'#fff9cc80',1.1)
  g.restore()
- ring(lx,ly,7,'#fff5ab',1.8);ring(lx,ly,1.5,'#ffffdf',2)
+ ring(lx,ly,6.5,'#fff5abcc',1.3);ring(lx,ly,1.4,'#ffffdf',1.5)
  }
  }
  }
@@ -124,35 +124,35 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  text(txt,x,H-94,15,b.local.dry?red:w)
  if(b.level>0)bar(x-43,H-79,86,b.local.assist,b.local.dry?red:orange,3)
  }
- ring(ax,ay,17,color,1.6);ring(ax,ay,1,color,2)
- for(let j=0;j<4;j++){let a=j*tau/4;line(ax+Math.cos(a)*14,ay+Math.sin(a)*14,ax+Math.cos(a)*26,ay+Math.sin(a)*26,color)}
- if(u.hot>0)ring(ax,ay,31,u.cool?red:orange,3,.25*tau,.25*tau+Math.min(1,u.hot)*tau)
+ ring(ax,ay,16,color,1.1);ring(ax,ay,1,color,1.4)
+ for(let j=0;j<4;j++){let a=j*tau/4;line(ax+Math.cos(a)*13,ay+Math.sin(a)*13,ax+Math.cos(a)*23,ay+Math.sin(a)*23,color,1)}
+ if(u.hot>0)ring(ax,ay,29,u.cool?red:orange,2,.25*tau,.25*tau+Math.min(1,u.hot)*tau)
  if(u.cool>0)text('航炮冷却　'+u.cool.toFixed(1)+' s',ax,ay+51,15,orange)
  }
  if(!looking&&!b.local.tracking&&Math.abs(mx)+Math.abs(my)>.05){
  let tx=x+mx*x*.42,ty=y-my*y*.42
- line(x,y,tx,ty,'#ffffff44',1);ring(tx,ty,6,'#ffffffdd',2)
+ line(x,y,tx,ty,'#ffffff2e',.8);ring(tx,ty,5.5,'#ffffffb8',1.4)
  }
  let a=W-44
  text(Math.round(u.speed*3.6),a-79,H-126,52,w,'right',true);text('KM/H',a,H-116,20,w,'right',true)
  const turboColor='#86f3ff'
  const thrustInfo=u.highG?'高 G 急转':u.boostBlock==='brake'?'松开 '+key('KeyS')+' 再加力':u.boostBlock==='guide'?'松开 '+key('KeyR')+' 再加力':u.boostBlock==='empty'?'加力恢复中':u.thrust?'加力中  '+Math.ceil(u.energy*100)+'%':''
- bar(a-203,H-92,203,u.energy,u.heatLock?red:u.thrust?turboColor:orange,u.thrust?7:5)
+ bar(a-203,H-92,203,u.energy,u.heatLock?red:u.thrust?turboColor:orange,u.thrust?5:3.5)
  if(thrustInfo){
  g.save()
  const active=u.thrust
- g.fillStyle=active?'#092b49d9':'#491c20df'
- g.fillRect(a-203,H-198,203,33)
- g.fillStyle=active?turboColor:orange;g.fillRect(a-203,H-198,4,33)
+ g.fillStyle=active?'#0a2744a6':'#441a22ad'
+ g.fillRect(a-203,H-198,203,31)
+ g.fillStyle=active?turboColor:orange;g.fillRect(a-203,H-198,2.5,31)
  if(active){
  for(let j=0;j<3;j++){
  const px=a-186+j*11
  g.globalAlpha=.55+.45*Math.cos(b.time*14-j*1.45)
- line(px,H-188,px+6,H-182,turboColor,3);line(px+6,H-182,px,H-176,turboColor,3)
+ line(px,H-188,px+6,H-182,turboColor,2.2);line(px+6,H-182,px,H-176,turboColor,2.2)
  }
  g.globalAlpha=1
  }
- text(thrustInfo,a-11,H-181,17,active?turboColor:'#ffd598','right');g.restore()
+ text(thrustInfo,a-11,H-182,16,active?turboColor:'#ffd598','right');g.restore()
  }
  text('ALT  '+Math.round(u.pos.y)+' M',a,H-68,19,w,'right',true)
  if(!b.free){
@@ -186,9 +186,10 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  let warning=b.local.incoming?('导弹 '+Math.round(b.local.closest)+' m　/　'+(u.flare>0?'干扰弹冷却':close?key('Space')+' · 极限反制':key('Space')+'释放干扰弹')):b.local.counter>0?'极限反制　加力 +45%　干扰弹冷却减半':b.local.spoof>0?'已甩开导弹':Math.hypot(u.pos.x,u.pos.z)>3450?'接近边界 · 自动返航':u.pos.y>1720?'接近升限 · 自动改平':b.local.pullUp?'立即拉升　'+key('ArrowUp')+'':u.pos.y<32&&!b.race?'注意高度':''
 
  if(warning){
- g.font='bold 20px Arial,"Microsoft YaHei"';const L=g.measureText(warning).width
- g.fillStyle='#471d2cb8';g.fillRect(x-L/2-15,76,L+30,35)
- text(warning,x,94,20,'#ffedce')
+ g.font='bold 19px Arial,"Microsoft YaHei"';const L=g.measureText(warning).width
+ g.fillStyle='#3b192894';g.fillRect(x-L/2-15,77,L+30,33)
+ line(x-L/2-15,77,x+L/2+15,77,'#ffbe7a55',1)
+ text(warning,x,94,19,'#ffedce')
  }
  else if(u.immune>0)text('重生保护　'+u.immune.toFixed(1)+' s',x,53,17,ally)
  else if(!b.race&&prefs.hints&&b.time<10)text(b.time<4.8?(b.duel&&b.multiseat?'WASD 转向 / 点击捕获鼠标　':(key('ArrowUp')+key('ArrowLeft')+key('ArrowDown')+key('ArrowRight')==='WASD'?'WASD 转向　 ':'移动鼠标或 '+['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].map(key).join('')+' 转向　 '))+key('KeyW')+' / '+key('KeyS')+' 变速　 '+keysFor('ShiftLeft')+' 加力　 Esc 暂停':b.free?'按住 '+key('AltLeft')+' 环视　 '+key('KeyC')+' 切换镜头　 '+key('KeyV')+' 定格摄影':'按住 '+key('KeyR')+' 追击　'+key('KeyJ')+' 航炮　按住 '+key('KeyK')+' 发射导弹　'+key('KeyQ')+' 换目标',x,45,16)
