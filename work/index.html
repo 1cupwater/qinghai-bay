@@ -90,8 +90,12 @@ footer{align-items:end;bottom:3.4vh}#hangar{align-items:center;display:flex;text
 #roomGuide h2{font-size:35px}#roomGuide b{color:#ffb264}#roomGuide p{line-height:1.9}#roomGuide::backdrop{background:#08132c88;backdrop-filter:blur(6px)}
 .inRoom #choices [data-mode="race"],.inRoom #choices [data-mode="free"],.inRoom #skies,.inRoom #unlimitedSwitch{display:none}
 .inRoom #home{transform:translateY(-48%)}.inRoom h1{font-size:clamp(44px,5.6vw,96px)}.inRoom #choices{margin:3vh 0 1.5vh}.inRoom #desc{white-space:pre-line;font-size:clamp(13px,1.25vw,20px);margin:1.6vh 0 2.2vh;text-shadow:0 1px 4px #102038}
-#switchTeam{color:#fff;font-weight:bold;font-size:14px;padding:7px 11px;border:1px solid #9cc7ff80;border-radius:6px;background:#16305a80}
-#switchTeam:hover{color:#ffd292;border-color:#ffb452}
+#teamBar:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#teamBar button{color:#fff;font-weight:bold;font-size:13px;padding:6px 10px;border:1px solid #9cc7ff66;border-radius:6px;background:#162a4d80;transition:.14s}
+#teamBar button:hover:not(:disabled){color:#ffd292;border-color:#ffb452}
+#pickBlue.active{background:#185586cc;border-color:#69e2ff;color:#dffbff}
+#pickRed.active{background:#7b222acc;border-color:#ff8674;color:#ffe6e0}
+#blueCap,#redCap{background:#2d264899;border-color:#ffca8680;color:#ffe0b2}
 .duelOption:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.45)}
 .duelOption:disabled:hover{border-color:#c3d7ff56;background:#ffffff0b}
 #netStatus{font-size:13px;color:#ffd092;margin:10px 0 0}
@@ -126,7 +130,7 @@ footer{align-items:end;bottom:3.4vh}#hangar{align-items:center;display:flex;text
 <div id="invite" hidden><input id="inviteUrl" aria-label="朋友的加入地址" readonly><button id="copyInvite">复制邀请</button></div>
 <div id="desc">8 架战机同场角逐，率先击落 10 架获胜。</div>
 <button class="go" id="play">立即起飞 <span>❯❯</span></button><button class="minor" id="guide">操作指南</button><button id="settings" class="minor">操控与声音</button></div>
-<footer><div class="dock"><button id="skies" title="T 切换天空">晴海湾　/　<span id="tone">橘色落日</span>　❯</button><button id="level">难度　/　<span>标准</span>　❯</button><button id="cannonRule" aria-pressed="false" title="全场航炮无需冷却，所有战机耐久提升 50%">无限航炮　关</button><button id="switchTeam" hidden>当前：蓝队　·　切换队伍</button><button id="route" hidden>赛道　/　<span>灯塔环线</span>　❯</button></div><div id="hangar"><button id="previous" aria-label="上一架">❮</button><div><strong id="pilot">白羽 07　 /　均衡型</strong><small id="spec"></small></div><button id="next" aria-label="下一架">❯</button></div></footer></section>
+<footer><div class="dock"><button id="skies" title="T 切换天空">晴海湾　/　<span id="tone">橘色落日</span>　❯</button><button id="level">难度　/　<span>标准</span>　❯</button><button id="cannonRule" aria-pressed="false" title="全场航炮无需冷却，所有战机耐久提升 50%">无限航炮　关</button><div id="teamBar" hidden><button id="pickBlue">蓝队 0/4</button><button id="pickRed">红队 0/4</button><button id="pickAuto" title="自动加入当前人数较少的队伍">自动选队</button><button id="blueCap" hidden title="房主点击调整蓝队人数上限（1~7）">蓝额 4人</button><button id="redCap" hidden title="房主点击调整红队人数上限（1~7）">红额 4人</button></div><button id="route" hidden>赛道　/　<span>灯塔环线</span>　❯</button></div><div id="hangar"><button id="previous" aria-label="上一架">❮</button><div><strong id="pilot">白羽 07　 /　均衡型</strong><small id="spec"></small></div><button id="next" aria-label="下一架">❯</button></div></footer></section>
 <section hidden id="modal"><article><b>Q I N G H A I　 /　 B A Y</b><h2 id="title"></h2><div id="info"></div><button class="go" id="resume"></button><button class="minor" id="pauseSettings">操控与声音</button><button class="minor" id="retry">重新起飞</button><button class="minor" id="back">返回主界面</button></article></section>
 <aside id="mixer"><button id="quality" class="minor" title="自动画质根据飞行帧率调整 3D 分辨率，点击可切换固定档位">画质　自动　❯</button><button id="music" class="minor">配乐 开　/ N</button><button id="sound" class="minor">声音 开　/ M</button></aside><audio id="score" loop></audio><div id="snap" hidden>定格摄影　 /　移动鼠标环视　·　滚轮变焦　·　T 天空　·　X 保存　·　P 提示　·　V 返回</div><div id="msg">准备晴海湾…</div>
 <div id="countdown" hidden></div>

@@ -6,6 +6,7 @@ import {randomBytes} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {WebSocketServer} from 'ws'
 import {FlightSession} from './session.js'
+import {buildTeamSides} from './sim.js'
 
 const MODES=['duel','solo','team']
 const MODE_LABEL={duel:'1V1 狗斗',solo:'多人混战',team:'小队空战'}
@@ -24,17 +25,69 @@ function startRoom(){
  const room='/room/'+randomBytes(9).toString('hex')
  const host=randomBytes(18).toString('hex')
  let origin='',gameId=0,session=null,paused=-1,begin=0,last=0,lastSend=0
- let mode='duel',level=1,unlimited=false,events=[]
- const clients=Array(8).fill(null),planes=Array(8).fill(0),ready=Array(8).fill(false)
+ let mode='duel',level=1,unlimited=false,events=[],teamSizes=[4,4]
+ const clients=Array(8).fill(null),planes=Array(8).fill(0),ready=Array(8).fill(false),teams=Array(8).fill(0)
  let seatOrder=[],slotToSim=new Map()
- const cap=()=>mode==='duel'?2:8
+ const cap=()=>mode==='duel'?2:mode==='team'?teamSizes[0]+teamSizes[1]:8
  const send=(ws,msg)=>{if(ws?.readyState===1)ws.send(JSON.stringify(msg))}
  function all(m){for(const c of clients)send(c,m)}
  function activeCount(){return clients.filter(Boolean).length}
+ function teamCount(side,exclude=-1){
+  let c=0
+  for(let k=0;k<8;k++)if(k!==exclude&&clients[k]&&teams[k]===side)c++
+  return c
+ }
+ function pickAutoTeam(exclude=-1){
+  const b=teamCount(0,exclude),r=teamCount(1,exclude)
+  const bFree=teamSizes[0]-b,rFree=teamSizes[1]-r
+  if(bFree<=0&&rFree>0)return 1
+  if(rFree<=0&&bFree>0)return 0
+  if(b!==r)return b<r?0:1
+  return bFree>=rFree?0:1
+ }
+ function rebalanceTeams(){
+  const n=cap()
+  // Trim excess non-host players first if total capacity shrank.
+  let active=activeCount()
+  for(let k=7;k>=0&&active>n;k--){
+   if(clients[k]&&!clients[k]._isHost){
+    const ws=clients[k];clients[k]=null;ready[k]=false;active--;ws.close(4003,'mode')
+   }
+  }
+  for(let k=n;k<8;k++){
+   if(clients[k]){
+    let dst=-1
+    for(let j=0;j<n;j++)if(!clients[j]){dst=j;break}
+    if(dst>=0){
+     const ws=clients[k]
+     clients[dst]=ws;planes[dst]=planes[k];teams[dst]=teams[k];ready[dst]=false
+     clients[k]=null;ready[k]=false
+     ws._setSeat(dst)
+     send(ws,{type:'seat',seat:dst,host:ws._isHost,team:teams[dst]})
+    }else{
+     const ws=clients[k];clients[k]=null;ready[k]=false;ws.close(4003,'mode')
+    }
+   }
+  }
+  if(mode!=='team')return
+  // Enforce per-team caps, moving non-host players first.
+  for(const side of [0,1]){
+   let excess=teamCount(side)-teamSizes[side]
+   for(let pass=0;pass<2&&excess>0;pass++){
+    for(let k=n-1;k>=0&&excess>0;k--){
+     if(!clients[k]||teams[k]!==side)continue
+     if(pass===0&&clients[k]._isHost)continue
+     teams[k]=1-side;excess--
+     send(clients[k],{type:'seat',seat:k,host:clients[k]._isHost,team:teams[k]})
+    }
+   }
+  }
+ }
  function lobby(reason=''){
   const n=cap()
   all({
-   type:'room',mode,level,capacity:n,
+   type:'room',mode,level,capacity:n,teamSizes:[...teamSizes],
+   teams:teams.slice(0,n),
    ready:ready.slice(0,n),planes:planes.slice(0,n),
    present:clients.slice(0,n).map(Boolean),
    unlimited,reason
@@ -44,30 +97,27 @@ function startRoom(){
   session=null;paused=-1;events=[];ready.fill(false);seatOrder=[];slotToSim.clear();lobby(reason)
  }
  function trimOverflow(){
-  const n=cap()
-  for(let k=n;k<8;k++){
-   if(clients[k]){const ws=clients[k];clients[k]=null;ready[k]=false;ws.close(4003,'mode')}
-  }
+  rebalanceTeams()
  }
  function start(){
   events=[];gameId++;paused=-1
   const seed=randomBytes(4).readUInt32LE()
   const n=cap()
-  // Map occupied lobby slots to contiguous FlightSession human seats.
-  // For team mode, keep each player's chosen team parity (even=0, odd=1) by assigning seats accordingly.
   seatOrder=[];slotToSim.clear()
   let simPlanes=[]
   if(mode==='duel'){
    seatOrder=[0,1];slotToSim.set(0,0);slotToSim.set(1,1)
    simPlanes=[planes[0],planes[1]]
   }else if(mode==='team'){
+   const sides=buildTeamSides(teamSizes)
    const blue=[],red=[]
-   for(let k=0;k<n;k++)if(clients[k])(k%2===0?blue:red).push(k)
-   const placed=Array(8).fill(-1)
-   blue.forEach((slot,idx)=>{placed[idx*2]=slot})
-   red.forEach((slot,idx)=>{placed[idx*2+1]=slot})
-   // Compact into prefix of planes? FlightSession assigns human pilots to 0..planes.length-1 with side=i%2.
-   // To preserve arbitrary team choices (e.g. 2 humans on blue team), fill interleaved seats up to max index.
+   for(let k=0;k<n;k++)if(clients[k])(teams[k]===0?blue:red).push(k)
+   const placed=Array(n).fill(-1)
+   let bi=0,ri=0
+   for(let idx=0;idx<n;idx++){
+    if(sides[idx]===0&&bi<blue.length)placed[idx]=blue[bi++]
+    else if(sides[idx]===1&&ri<red.length)placed[idx]=red[ri++]
+   }
    const maxIdx=placed.reduce((m,v,idx)=>v>=0?idx:m,0)
    for(let idx=0;idx<=maxIdx;idx++){
     if(placed[idx]>=0){
@@ -83,7 +133,7 @@ function startRoom(){
    }
   }
   const humanMask=seatOrder.map(s=>s>=0)
-  session=new FlightSession({mode,capacity:n,planes:simPlanes,unlimited,level,seed},(kind,p,seat)=>{
+  session=new FlightSession({mode,capacity:n,planes:simPlanes,unlimited,level,seed,teamSizes:mode==='team'?[...teamSizes]:null},(kind,p,seat)=>{
    const target=session.battle.units.findIndex(u=>u.pos===p)
    events.push([kind,target,seat??null,p.toArray()])
   })
@@ -101,7 +151,7 @@ function startRoom(){
   for(let k=0;k<n;k++){
    const ws=clients[k];if(!ws)continue
    const simSeat=slotToSim.get(k)
-   send(ws,{type:'start',gameId,mode,level,capacity:n,simSeat,planes:simPlanes,unlimited,seed})
+   send(ws,{type:'start',gameId,mode,level,capacity:n,teamSizes:mode==='team'?[...teamSizes]:null,simSeat,planes:simPlanes,unlimited,seed})
   }
   broadcast()
  }
@@ -139,21 +189,31 @@ function startRoom(){
     unlimited=msg.unlimited;ready.fill(false);lobby('房主修改了规则，请重新准备')
    }
    if(msg.type==='mode'&&clients[i]?._isHost&&MODES.includes(msg.mode)){
-    mode=msg.mode;trimOverflow();ready.fill(false);lobby('房主切换为「'+MODE_LABEL[mode]+'」，请重新准备')
+    mode=msg.mode
+    if(mode==='team'){
+     // Auto-balance existing players into Blue/Red when entering team mode.
+     const occupied=[]
+     for(let k=0;k<8;k++)if(clients[k])occupied.push(k)
+     for(const k of occupied)teams[k]=-1
+     for(const k of occupied)teams[k]=pickAutoTeam(k)
+    }
+    trimOverflow();ready.fill(false);lobby('房主切换为「'+MODE_LABEL[mode]+'」，请重新准备')
+   }
+   if(msg.type==='teamSizes'&&clients[i]?._isHost&&mode==='team'){
+    const b=msg.blue,r=msg.red
+    if(Number.isInteger(b)&&Number.isInteger(r)&&b>=1&&r>=1&&b+r<=8){
+     teamSizes=[b,r];rebalanceTeams();ready.fill(false)
+     lobby('房主调整小队人数为 '+b+'V'+r+'，请重新准备')
+    }
    }
    if(msg.type==='level'&&clients[i]?._isHost&&Number.isInteger(msg.level)&&msg.level>=0&&msg.level<=2){
     level=msg.level;ready.fill(false);lobby('房主调整了 AI 难度，请重新准备')
    }
    if(msg.type==='side'&&mode==='team'&&!ready[i]){
-    const targetParity=(i+1)%2
-    let dst=-1
-    for(let k=targetParity;k<8;k+=2)if(!clients[k]){dst=k;break}
-    if(dst>=0){
-     const ws=clients[i],pl=planes[i]
-     clients[dst]=ws;planes[dst]=pl;ready[dst]=false
-     clients[i]=null;ready[i]=false
-     ws._setSeat(dst)
-     send(ws,{type:'seat',seat:dst,host:ws._isHost})
+    const target=msg.team==='auto'?pickAutoTeam(i):(msg.team===0||msg.team===1)?msg.team:(1-teams[i])
+    if(target===teams[i]||teamCount(target,i)<teamSizes[target]){
+     teams[i]=target
+     send(clients[i],{type:'seat',seat:i,host:clients[i]._isHost,team:teams[i]})
      lobby()
     }
    }
@@ -233,7 +293,8 @@ function startRoom(){
      }
      if(slot<0||clients[slot]){ws.close(4003,'full');return}
      i=slot;ws._isHost=isHost;clients[i]=ws
-     send(ws,{type:'seat',seat:i,host:isHost});lobby();return
+     teams[i]=pickAutoTeam(i)
+     send(ws,{type:'seat',seat:i,host:isHost,team:teams[i]});lobby();return
     }
     receive(i,msg)
    })

@@ -133,6 +133,7 @@ export function makeClouds(scene,uniforms){
  overlay.id='cloudMist'
  overlay.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;'
  document.body.insertBefore(overlay,document.getElementById('hud'))
+ const mistColor=new T.Color()
  let lastTone,lastAlpha=0
  return function(cam,t,tone){
  const v=cam.matrixWorldInverse.elements
@@ -143,7 +144,7 @@ export function makeClouds(scene,uniforms){
  if(!m.visible)continue
  m.lookAt(cam.position.x,m.position.y+(cam.position.y-m.position.y)*.42,cam.position.z)
  }
- if(lastTone!==tone){lastTone=tone;overlay.style.background=blendColor(new T.Color(),[0xffd7da,0xefc3ed,0xebf5ff,0x8793c0],tone).getStyle()}
+ if(lastTone!==tone){lastTone=tone;overlay.style.background=blendColor(mistColor,[0xffd7da,0xefc3ed,0xebf5ff,0x8793c0],tone).getStyle()}
  const alpha=.61*mist(cam.position)
  if(alpha!==lastAlpha){lastAlpha=alpha;overlay.style.opacity=String(alpha)}
  }

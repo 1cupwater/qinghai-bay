@@ -58,7 +58,7 @@ el('quality').onclick=()=>{
  try{localStorage.setItem(qualityKey,qualityNames[quality])}catch{}
  qualityLabel();resize()
 }
-let fps=0,frames=0,sampleStart=0,good=0,slow=0
+let fps=0,frames=0,sampleStart=0,good=0,slow=0,targetFps=60,peakFps=60
 function resetMeter(){
  sampleStart=frames=fps=good=slow=0
 }
@@ -70,14 +70,23 @@ function measure(t){
  if(!sampleStart){sampleStart=t;return}
  frames++
  const elapsed=t-sampleStart
- if(elapsed<900)return
+ if(elapsed<850)return
  fps=Math.round(1000*frames/elapsed);frames=0;sampleStart=t
+ if(fps>peakFps){
+  peakFps=fps
+  if(peakFps>=150)targetFps=165
+  else if(peakFps>=132)targetFps=144
+  else if(peakFps>=108)targetFps=120
+  else if(peakFps>=82)targetFps=90
+  else targetFps=60
+ }
  if(quality!==3)return
- // Ignore isolated hitches and give the GPU time to settle after a resize.
- slow=fps<54?slow+1:0
- good=fps>=59?good+1:0
- if(slow<2&&good<12)return
- let next=clamp(adaptive+(slow>=2?(fps<40?-.19:-.10):.05),.56,1)
+ // Adapt resolution against the detected display refresh rate.
+ const lowMark=Math.round(targetFps*.9),highMark=Math.round(targetFps*.97)
+ slow=fps<lowMark?slow+1:0
+ good=fps>=highMark?good+1:0
+ if(slow<2&&good<10)return
+ let next=clamp(adaptive+(slow>=2?(fps<targetFps*.72?-.18:-.09):.05),.56,1)
  if(next!==adaptive){adaptive=next;sceneSize()}
  good=slow=0
 }
@@ -225,11 +234,36 @@ function sound(f,h,d,v=.22,type='sine'){
  a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d)
  o.connect(a).connect(master);o.start();o.stop(t+d)
 }
-let parts=[],shots=new Map(),trail=[],shotGeo=new T.BoxGeometry(1,1,1),smat=[0xffd17b,0xff5932,0xfff4de].map(color=>new T.MeshBasicMaterial({color}))
+let parts=[],partPool=[],shots=new Map(),trail=[],shotGeo=new T.BoxGeometry(1,1,1),smat=[0xffd17b,0xff5932,0xfff4de].map(color=>new T.MeshBasicMaterial({color}))
+const MAX_PARTS=220
+function releasePart(p){
+ p.o.visible=false
+ partPool.push(p)
+}
+function clearParts(){
+ for(let i=0;i<parts.length;i++)releasePart(parts[i])
+ parts.length=0
+}
 function puff(pos,vel,span,size,color,fade=false,gravity=0){
- let o=glow(color,size,1)
- o.position.copy(pos);if(fade)o.material.blending=T.NormalBlending
- scene.add(o);parts.push({o,vel,span,size,time:0,fade,gravity})
+ let p=partPool.pop()
+ if(!p){
+  if(parts.length>=MAX_PARTS){
+   p=parts.shift()
+  }else{
+   const o=glow(color,size,1)
+   scene.add(o)
+   p={o,vel:V(),span:1,size:1,time:0,fade:false,gravity:0}
+  }
+ }
+ const o=p.o,m=o.material
+ m.color.setHex(color)
+ m.blending=fade?T.NormalBlending:T.AdditiveBlending
+ m.opacity=fade?.49:1
+ o.position.copy(pos)
+ o.scale.setScalar(size)
+ o.visible=true
+ p.vel.copy(vel);p.span=span;p.size=size;p.time=0;p.fade=fade;p.gravity=gravity
+ parts.push(p)
 }
 // Short filtered bursts from the same noise buffer as the engine.
 function burst(freq,end,volume,span){
@@ -332,29 +366,38 @@ function fx(kind,p,seat){
  burst(3470,580,.86,.32);sound(990,893,.165,.24,'triangle');sound(1470,1380,.27,.17)
  }
 }
+const _trailRight=V(),_trailTmp=V(),_trailPt=V(),_shotDir=V(0,0,1)
 function strip(){
- const n=33,p=new Float32Array(n*6),a=new Float32Array(n*2),idx=[]
+ const n=33,p=new Float32Array(n*6),a=new Float32Array(n*2),idx=[],hx=new Float32Array(n),hy=new Float32Array(n),hz=new Float32Array(n)
  for(let i=0;i<n;i++){a[i*2]=a[i*2+1]=1-i/n;let j=i*2;if(i)idx.push(j-2,j-1,j,j,j+1,j-1)}
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(p,3));geo.setAttribute('alpha',new T.BufferAttribute(a,1));geo.setIndex(idx)
  let mesh=new T.Mesh(geo,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:'attribute float alpha; varying float q; void main(){q=alpha;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:'varying float q; void main(){gl_FragColor=vec4(1.,.93,.85,q*.57);}' }))
  mesh.frustumCulled=false;scene.add(mesh)
- let history=[],lastPoint=null
- return (point,camera,w,reset)=>{
- const step=w>2.5?5.1:2.1
- if(!w){mesh.visible=false;history.length=0;return}
- if(reset||!history.length||point.distanceTo(history[0])>41||point.distanceTo(lastPoint)>54){history=Array(n).fill(point);lastPoint=point}
- let len=point.distanceTo(lastPoint)
- while(len>step){
- lastPoint=lastPoint.clone().lerp(point,step/len)
- history.splice(1,0,lastPoint);history.pop()
- len-=step
+ let active=false,lx=0,ly=0,lz=0
+ return (point,camera,w,reset,distant=false)=>{
+ const step=(w>2.5?5.1:2.1)*(distant?2.1:1)
+ if(!w||!point){mesh.visible=false;active=false;return}
+ const dx0=point.x-hx[0],dy0=point.y-hy[0],dz0=point.z-hz[0]
+ const dxl=point.x-lx,dyl=point.y-ly,dzl=point.z-lz
+ if(reset||!active||dx0*dx0+dy0*dy0+dz0*dz0>1681||dxl*dxl+dyl*dyl+dzl*dzl>2916){
+  for(let i=0;i<n;i++){hx[i]=point.x;hy[i]=point.y;hz[i]=point.z}
+  lx=point.x;ly=point.y;lz=point.z;active=true
  }
- history[0]=point
- let r=V(.16,1,0).applyQuaternion(camera.quaternion)
+ let len=Math.hypot(point.x-lx,point.y-ly,point.z-lz)
+ while(len>step){
+  const f=step/len
+  lx+=(point.x-lx)*f;ly+=(point.y-ly)*f;lz+=(point.z-lz)*f
+  hx.copyWithin(2,1,n-1);hy.copyWithin(2,1,n-1);hz.copyWithin(2,1,n-1)
+  hx[1]=lx;hy[1]=ly;hz[1]=lz
+  len-=step
+ }
+ hx[0]=point.x;hy[0]=point.y;hz[0]=point.z
+ _trailRight.set(.16,1,0).applyQuaternion(camera.quaternion)
+ const rx=_trailRight.x,ry=_trailRight.y,rz=_trailRight.z
  for(let i=0;i<n;i++){
- let h=history[i],ww=w*(.05+.018*i),k=i*6
- p[k]=h.x-r.x*ww;p[k+1]=h.y-r.y*ww;p[k+2]=h.z-r.z*ww
- p[k+3]=h.x+r.x*ww;p[k+4]=h.y+r.y*ww;p[k+5]=h.z+r.z*ww
+  const ww=w*(.05+.018*i),k=i*6,x=hx[i],y=hy[i],z=hz[i]
+  p[k]=x-rx*ww;p[k+1]=y-ry*ww;p[k+2]=z-rz*ww
+  p[k+3]=x+rx*ww;p[k+4]=y+ry*ww;p[k+5]=z+rz*ww
  }geo.attributes.position.needsUpdate=true;mesh.visible=w>0
  }}
 trail=Array.from({length:16},strip)
@@ -369,35 +412,44 @@ function effects(dt){
  weapons.mount(o,b);scene.add(o);shots.set(b,o)
  }
  let o=shots.get(b);weapons.position(o,b,dt)
+ const range=o.position.distanceTo(cam.position)
  // A long round very near the nose camera would clip through the near plane.
  if(!b.m){
- const range=o.position.distanceTo(cam.position)
  o.visible=range>10
  const size=Math.min(1,range/95)
  o.scale.set((b.src.id?.68:.39)*size,(b.src.id?.68:.39)*size,Math.min(b.src.id?12:19,range*.26))
  }
- o.quaternion.setFromUnitVectors(V(0,0,1),b.d)
- if(b.m&&dt&&parts.length<285){
- const steps=Math.min(5,Math.ceil(dt*b.speed/6))
- for(let j=0;j<steps;j++)puff(o.position.clone().addScaledVector(b.d,-5-dt*b.speed*j/steps),V(0,2,0),1.09,b.src.id?9:5.7,0xffebdd,true)
+ o.quaternion.setFromUnitVectors(_shotDir,b.d)
+ if(b.m&&dt&&parts.length<MAX_PARTS-25&&range<2400){
+ const maxSteps=range>1100?1:3
+ const steps=Math.min(maxSteps,Math.ceil(dt*b.speed/9))
+ for(let j=0;j<steps;j++){
+  _trailTmp.copy(o.position).addScaledVector(b.d,-5-dt*b.speed*j/steps)
+  puff(_trailTmp,_trailPt.set(0,2,0),1.02,b.src.id?8.6:5.6,0xffebdd,true)
+ }
  }
  }
  const me=battle.me
  if(dt>0&&!me.dead&&me.pos.y<24&&Math.abs(me.d.y)<.22&&land(me.pos.x,me.pos.z)<.1){
- const origin=me.pos.clone().addScaledVector(me.d,-3);origin.y=.6
- for(let j of [-1,1])puff(origin,V(-me.d.z*j*16,Math.random()*4+4,me.d.x*j*16),.6,(24-me.pos.y)*.39,0xa8dfef,true,16)
+ _trailTmp.copy(me.pos).addScaledVector(me.d,-3);_trailTmp.y=.6
+ for(let j of [-1,1])puff(_trailTmp,_trailPt.set(-me.d.z*j*16,Math.random()*4+4,me.d.x*j*16),.6,(24-me.pos.y)*.39,0xa8dfef,true,16)
  }
- for(let a of battle.units)if(a.life<a.maxLife*.32&&!a.dead&&Math.random()<dt*23){
- puff(a.pos.clone().addScaledVector(a.d,-7),V(0,4,0),1.4,10,0x433240,true)
+ for(let a of battle.units)if(a.life<a.maxLife*.32&&!a.dead&&Math.random()<dt*20){
+ _trailTmp.copy(a.pos).addScaledVector(a.d,-7)
+ puff(_trailTmp,_trailPt.set(0,4,0),1.35,10,0x433240,true)
  }
- parts=parts.filter(p=>{
- p.time+=dt;let a=p.time/p.span
- if(a>=1){scene.remove(p.o);p.o.material.dispose();return false}
- p.vel.y-=p.gravity*dt;p.o.position.addScaledVector(p.vel,dt)
- let dist=cam.position.distanceTo(p.o.position)
- let attenuate=clamp((dist-4)/(p.size*2.65),0,1)
- p.o.material.opacity=(1-a)*(p.fade?.49:1)*attenuate;p.o.scale.setScalar(p.size*(p.gravity===36?1-a*.8:1+a));return true
- })
+ let write=0
+ for(let i=0;i<parts.length;i++){
+  const p=parts[i]
+  p.time+=dt;const a=p.time/p.span
+  if(a>=1){releasePart(p);continue}
+  p.vel.y-=p.gravity*dt;p.o.position.addScaledVector(p.vel,dt)
+  const dist=cam.position.distanceTo(p.o.position)
+  const attenuate=clamp((dist-4)/(p.size*2.65),0,1)
+  p.o.material.opacity=(1-a)*(p.fade?.49:1)*attenuate;p.o.scale.setScalar(p.size*(p.gravity===36?1-a*.8:1+a))
+  parts[write++]=p
+ }
+ parts.length=write
 }
 const held=new Map()
 let tapBoost=0
@@ -439,7 +491,7 @@ function show(s){
  el('menu').hidden=s!=='menu';el('modal').hidden=['play','menu'].includes(s)
  el('quality').hidden=s!=='menu';el('mixer').hidden=s==='play';screen.style.cursor=s==='play'?'none':'default'
  if(s!=='play'){screen.style.cursor='default';lockActive=false}
- if(s==='menu'){impacts.clear();describe();for(let o of shots.values())scene.remove(o);shots.clear();for(let p of parts){scene.remove(p.o);p.o.material.dispose()}parts=[]}
+ if(s==='menu'){impacts.clear();describe();for(let o of shots.values())scene.remove(o);shots.clear();clearParts()}
  if(s!=='play'&&document.pointerLockElement)document.exitPointerLock()
  resetInput()
  if(gain)gain.gain.value=0
@@ -501,7 +553,7 @@ function start(config){
    scene.remove(craft[1]);craft[1]=opponents[config.planes[1]];scene.add(craft[1])
   }
  }
- for(let p of parts){scene.remove(p.o);p.o.material.dispose()}parts=[];resume()
+ clearParts();resume()
 }
 const opponents=online?fleet.map(spec=>jet(true,spec.paint,spec)):[]
 const dogDialog=el('roomGuide')
@@ -535,7 +587,23 @@ el('duelAI').onclick=()=>{
 el('duelLAN').onclick=()=>dogPanel(true)
 el('lanBack').onclick=()=>dogPanel(false)
 el('closeDog').onclick=()=>dogDialog.close()
-el('switchTeam').onclick=()=>{if(online)room.switchSide()}
+el('pickBlue').onclick=()=>{if(online)room.setTeam(0)}
+el('pickRed').onclick=()=>{if(online)room.setTeam(1)}
+el('pickAuto').onclick=()=>{if(online)room.setTeam('auto')}
+el('blueCap').onclick=()=>{
+ if(!online||!room.host)return
+ const [b,r]=room.teamSizes
+ const nextB=b>=7?1:b+1
+ const nextR=Math.min(r,8-nextB)
+ room.setTeamSizes(nextB,Math.max(1,nextR))
+}
+el('redCap').onclick=()=>{
+ if(!online||!room.host)return
+ const [b,r]=room.teamSizes
+ const nextR=r>=7?1:r+1
+ const nextB=Math.min(b,8-nextR)
+ room.setTeamSizes(Math.max(1,nextB),nextR)
+}
 el('play').onclick=()=>start();el('guide').onclick=()=>show('guide')
 el('resume').onclick=()=>state==='guide'?show('menu'):state==='over'?start():resume()
 el('retry').onclick=()=>start();el('back').onclick=()=>online?room.leave():show('menu')
@@ -720,10 +788,11 @@ function draw(dt){
  o.burn(home?.61:a.boost,clock,phase)
  }
  if(o.visible&&!home)o.updateWorldMatrix(false,false)
+ const distant=i>0&&o.visible&&!home&&o.position.distanceToSquared(cam.position)>2250000
  for(let j=0;j<2;j++){
- let pt=o.visible&&!home?V(j?7.45:-7.45,0,3.68).applyMatrix4(o.matrixWorld):null
+ let pt=o.visible&&!home?_trailPt.set(j?7.45:-7.45,0,3.68).applyMatrix4(o.matrixWorld):null
  // Hidden planes have no trails.
- trail[2*i+j](pt,cam,o.visible&&!home?(i?3:1.2+Math.abs(rot)+(a.highG?2.4:0)+rush.intensity*.97):0,home)
+ trail[2*i+j](pt,cam,o.visible&&!home?(i?3:1.2+Math.abs(rot)+(a.highG?2.4:0)+rush.intensity*.97):0,home,distant)
  }}
  if(home){for(let o of shots.values())o.visible=false;for(let p of parts)p.o.visible=false}
  else effects(dt)

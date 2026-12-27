@@ -17,21 +17,32 @@ function newPilot(plane){
  clutch:0,counter:0,closest:Infinity,bearing:0,flash:0,hit:0,incoming:false,
  tracking:false,award:0,threat:null,warning:0,spoof:0,followHeld:false}
 }
+export function buildTeamSides(teamSizes){
+ const [b,r]=teamSizes
+ const sides=[],pairs=Math.min(b,r)
+ for(let i=0;i<pairs;i++)sides.push(0,1)
+ for(let i=pairs;i<b;i++)sides.push(0)
+ for(let i=pairs;i<r;i++)sides.push(1)
+ return sides
+}
 export class Battle{
- constructor(mode,fx,seed=407,level=1,plane=0,route=0,planes=[plane],capacity=8,unlimited=false){
+ constructor(mode,fx,seed=407,level=1,plane=0,route=0,planes=[plane],capacity=8,unlimited=false,teamSizes=null){
  this.mode=mode;this.free=mode==='free'||mode==='race';this.team=mode==='team';this.fx=fx
  this.unlimited=!this.free&&unlimited===true
  this.level=level;this.helpTime=[Infinity,3.8,1.9][level]
  this.time=0;this.r=rng(seed);this.units=[];this.shots=[];this.nextShot=1
  this.winner=null;this.over='';this.feed=[]
  this.duel=mode==='duel'
- this.capacity=this.duel?2:this.free?1:capacity
+ const customTeam=this.team&&Array.isArray(teamSizes)&&teamSizes.length===2
+ this.teamSizes=this.team?(customTeam?[teamSizes[0],teamSizes[1]]:[4,4]):null
+ const sides=this.team?buildTeamSides(this.teamSizes):null
+ this.capacity=this.duel?2:this.free?1:customTeam?this.teamSizes[0]+this.teamSizes[1]:capacity
  this.multiseat=planes.length>1
  if(this.duel&&!this.multiseat)this.flank=this.r()<.5?-1:1
  for(let i=0;i<this.capacity;i++){
  const pilot=i<planes.length?newPilot(planes[i]):null
  const name=pilot?pilot.spec.name+' '+pilot.spec.id+(this.multiseat?' · P'+(i+1):''):names[i]
- const u={id:i,pilot,name,score:0,deaths:0,pos:V(),d:V(),side:this.team?i%2:i}
+ const u={id:i,pilot,name,score:0,deaths:0,pos:V(),d:V(),side:this.team?sides[i]:i}
  this.units.push(u);this.spawn(u,true)
  }
  this.me=this.units[0];this.local=this.me.pilot

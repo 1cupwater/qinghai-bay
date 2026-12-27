@@ -19,18 +19,23 @@ export function inputFrame(seq,controls){
 }
 
 export class FlightSession {
- constructor({mode='solo',planes=[0],capacity=mode==='duel'?2:8,level=1,seed=407,route=0,unlimited=false}={},effect=()=>{}){
+ constructor({mode='solo',planes=[0],capacity=mode==='duel'?2:8,level=1,seed=407,route=0,unlimited=false,teamSizes=null}={},effect=()=>{}){
   const single=mode==='free'||mode==='race'
+  const validTeamSizes=mode==='team'&&teamSizes!=null?
+   Array.isArray(teamSizes)&&teamSizes.length===2&&Number.isInteger(teamSizes[0])&&Number.isInteger(teamSizes[1])&&
+   teamSizes[0]>=1&&teamSizes[1]>=1&&teamSizes[0]+teamSizes[1]<=8
+   :teamSizes==null
+  const resolvedCapacity=mode==='team'&&teamSizes!=null&&validTeamSizes?teamSizes[0]+teamSizes[1]:capacity
   if(!['solo','team','race','free','duel'].includes(mode)||!validIndex(level,3)||
-     !validIndex(route,courses.length)||!Number.isSafeInteger(seed)||
-     !(mode==='duel'?capacity===2:capacity===8||capacity===2&&mode==='solo')||
-     !Array.isArray(planes)||!planes.length||planes.length>(single?1:capacity)||
+     !validIndex(route,courses.length)||!Number.isSafeInteger(seed)||!validTeamSizes||
+     !(mode==='duel'?resolvedCapacity===2:mode==='team'&&teamSizes!=null?(resolvedCapacity>=2&&resolvedCapacity<=8):(resolvedCapacity===8||resolvedCapacity===2&&mode==='solo'))||
+     !Array.isArray(planes)||!planes.length||planes.length>(single?1:resolvedCapacity)||
      !Array.from(planes).every(p=>validIndex(p,fleet.length)))throw new TypeError('Invalid match settings')
   this.tick=0
   this.accumulator=0
   this.seed=seed
   this.seats=planes.map(()=>({received:-1,ack:-1,at:0,keys:empty()}))
-  this.battle=new Battle(mode,effect,seed,level,planes[0],route,planes,capacity,unlimited)
+  this.battle=new Battle(mode,effect,seed,level,planes[0],route,planes,resolvedCapacity,unlimited,teamSizes)
  }
  submit(seat,frame){
   if(!validIndex(seat,this.seats.length)||this.battle.over||frame?.v!==PROTOCOL||
@@ -83,7 +88,7 @@ export class FlightSession {
    threat:p.threat?.id??null,incoming:p.incoming?{distance:p.closest,bearing:p.bearing}:null,
    hits:p.hits,shotCount:p.shotCount,evades:p.evades,clutch:p.clutch,bestCombo:p.bestCombo}
   return {v:PROTOCOL,tick:this.tick,time:b.time,mode:b.mode,level:b.level,unlimited:b.unlimited,
-   seed:this.seed,winner:b.winner,units,shots,self,
+   seed:this.seed,winner:b.winner,teamSizes:b.teamSizes,units,shots,self,
    feed:b.feed.map(({source,victim,t})=>({source,victim,t}))}
  }
 }

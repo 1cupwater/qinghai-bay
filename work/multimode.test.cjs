@@ -75,13 +75,35 @@ async function connect(url,origin,hostToken=''){
   p3.close()
   await host.next(m=>m.type==='room'&&m.present.filter(Boolean).length===2)
 
-  // 2. Switch to team (4v4) and test side switching so both humans share Blue team (team 0)
+  // 2. Switch to team mode: auto-balance puts host=Blue(0), p2=Red(1);
+  //    then test free team pick, auto team pick, and host custom teamSizes (2v3 -> 5 total units)
   host.send(JSON.stringify({type:'mode',mode:'team'}))
-  await p2.next(m=>m.type==='room'&&m.mode==='team')
-  p2.send(JSON.stringify({type:'side'}))
-  const p2NewSeat=await p2.next(m=>m.type==='seat')
-  assert.equal(p2NewSeat.seat%2,0,'P2 should move to an even (blue) slot')
-  await host.next(m=>m.type==='room'&&m.present[p2NewSeat.seat])
+  const teamRoom=await p2.next(m=>m.type==='room'&&m.mode==='team')
+  assert.deepEqual(teamRoom.teamSizes,[4,4])
+  assert.equal(teamRoom.teams[host.seat],0)
+  assert.equal(teamRoom.teams[p2.seat],1)
+
+  // Free select Blue team for p2 so both humans share Blue
+  p2.send(JSON.stringify({type:'side',team:0}))
+  const p2Blue=await p2.next(m=>m.type==='seat'&&m.team===0)
+  assert.equal(p2Blue.team,0)
+  await host.next(m=>m.type==='room'&&m.teams[p2.seat]===0)
+
+  // Auto-select team moves p2 back to Red (fewer humans)
+  p2.send(JSON.stringify({type:'side',team:'auto'}))
+  const p2Auto=await p2.next(m=>m.type==='seat'&&m.team===1)
+  assert.equal(p2Auto.team,1)
+  await host.next(m=>m.type==='room'&&m.teams[p2.seat]===1)
+
+  // Host sets custom asymmetric team sizes: Blue 2 vs Red 3 (5 total aircraft)
+  host.send(JSON.stringify({type:'teamSizes',blue:2,red:3}))
+  const customRoom=await p2.next(m=>m.type==='room'&&m.teamSizes[0]===2&&m.teamSizes[1]===3)
+  assert.equal(customRoom.capacity,5)
+
+  // Move p2 to Blue (now 2/2 Blue, 0/3 Red) and start match
+  p2.send(JSON.stringify({type:'side',team:0}))
+  await p2.next(m=>m.type==='seat'&&m.team===0)
+  await host.next(m=>m.type==='room'&&m.teams[p2.seat]===0)
 
   host.send(JSON.stringify({type:'ready',plane:0,ready:true}))
   p2.send(JSON.stringify({type:'ready',plane:2,ready:true}))
@@ -90,22 +112,30 @@ async function connect(url,origin,hostToken=''){
    p2.next(m=>m.type==='start')
   ])
   assert.equal(ts1.mode,'team')
+  assert.deepEqual(ts1.teamSizes,[2,3])
   const [tv1,tv2]=await Promise.all([
    host.next(m=>m.type==='view'),
    p2.next(m=>m.type==='view')
   ])
-  assert.equal(tv1.snap.units.length,8)
+  assert.equal(tv1.snap.units.length,5)
+  assert.equal(tv1.snap.units.filter(u=>u.team===0).length,2)
+  assert.equal(tv1.snap.units.filter(u=>u.team===1).length,3)
   assert.equal(tv1.snap.units[ts1.simSeat].team,0)
   assert.equal(tv2.snap.units[ts2.simSeat].team,0)
-  console.log('Multiplayer team (both humans on Blue team + 6 AI) OK')
+  console.log('Multiplayer team (auto/free team pick + host 2v3 quota + AI fill) OK')
 
-  // 3. Return to lobby, switch back to duel (p2 at slot 2 is trimmed), reconnect p2 at slot 1, verify 3rd player rejected with 4003
+  // 3. Return to lobby, host shrinks Blue cap to 1 -> auto-rebalances p2 to Red
   host.send(JSON.stringify({type:'leave'}))
   await host.next(m=>m.type==='room')
+  host.send(JSON.stringify({type:'teamSizes',blue:1,red:3}))
+  const rebal=await p2.next(m=>m.type==='room'&&m.teamSizes[0]===1&&m.teamSizes[1]===3)
+  assert.equal(rebal.teams[host.seat],0)
+  assert.equal(rebal.teams[p2.seat],1,'Excess player should rebalance to Red when Blue cap shrinks to 1')
+  console.log('Team quota rebalance OK')
+
+  // 4. Switch back to duel, verify 3rd player rejected with 4003
   host.send(JSON.stringify({type:'mode',mode:'duel'}))
   await host.next(m=>m.type==='room'&&m.mode==='duel')
-  const p2b=await connect(wsUrl,origin);sockets.push(p2b)
-  assert.equal(p2b.seat,1)
   const extra=new WS(wsUrl,{origin});sockets.push(extra)
   await once(extra,'open')
   extra.send(JSON.stringify({type:'hello',host:''}))

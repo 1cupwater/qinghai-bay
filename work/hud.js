@@ -2,9 +2,17 @@ import {key,keysFor,prefs} from './bindings.js'
 import {V,clamp,tau,wrap} from './common.js'
 import {gunLead} from './sim.js'
 import {raceHUD} from './courseview.js'
+let salvoCacheBattle=null,salvoCacheAt=-1,salvoCache=[]
 export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  let u=b.me,target=b.local.target,sc=clamp(Math.min(W/1440,H/810),.62,1.8)
- const locks=b.salvoTargets(u)
+ let locks
+ if(b.free||u.dead||u.salvoCD>0){locks=[]}
+ else{
+  if(salvoCacheBattle!==b||b.time<salvoCacheAt||b.time-salvoCacheAt>=.1){
+   salvoCacheBattle=b;salvoCacheAt=b.time;salvoCache=b.salvoTargets(u)
+  }
+  locks=salvoCache.filter(v=>!v.dead)
+ }
  g.save();g.scale(sc,sc);W/=sc;H/=sc
  let x=W/2,y=H/2,w='#fff9f2',orange='#ffab42',red='#ff5847',ally='#61edfa'
  g.shadowColor=fine?'#0b1031ad':'#0b103199';g.shadowBlur=fine?5:0;g.shadowOffsetY=1.5;g.lineJoin='round'
@@ -25,7 +33,8 @@ export function paint(g,W,H,b,c,mx,my,muted,looking,fps=0,fine=false){
  else{
  const tm=Math.floor(b.time)
  text(b.duel?(b.multiseat?'1V1   /   真人':'1V1   /   人机'):b.free?'FREE   /   晴海湾':(b.team?'TEAM  ':'SCORE  ')+String(b.total(u)).padStart(2,'0')+' / '+(b.team?'20':'10'),40,42,28,w,'left',true)
- text(b.duel?'敌机耐久  '+Math.ceil(100*b.units[1].life/b.units[1].maxLife)+'%　 /　单命':b.free?'自由飞行　　'+key('KeyP')+'  隐藏界面':b.team?'敌方击落  '+b.total(b.units[1]):'排名  '+(1+b.units.filter(t=>t.score>u.score).length)+'  /  8',41,78,16,w,'left')
+ const rivalSample=b.units.find(t=>t.side!==u.side)||b.units[1]
+ text(b.duel?'敌机耐久  '+Math.ceil(100*b.units[1].life/b.units[1].maxLife)+'%　 /　单命':b.free?'自由飞行　　'+key('KeyP')+'  隐藏界面':b.team?'敌方击落  '+(rivalSample?b.total(rivalSample):0):'排名  '+(1+b.units.filter(t=>t.score>u.score).length)+'  /  '+b.units.length,41,78,16,w,'left')
  text([Math.floor(tm/60),tm%60].map(i=>String(i).padStart(2,'0')).join(':'),W-40,42,30,w,'right',true)
  b.feed.filter(f=>b.time-f.t<5).forEach((f,i)=>text(f.text,W-40,82+i*24,15,f.focus?orange:w,'right'))
  if(muted)text('静音',W-151,42,12,w,'right')

@@ -5,10 +5,10 @@ const $=id=>document.getElementById(id)
 const MODE_DESC={
  duel:'1 对 1　·　一命定胜负',
  solo:'2~8 人混战　·　AI 自动补齐 8 机　·　先 10 杀获胜',
- team:'4 对 4 小队　·　AI 自动补齐 8 机　·　先 20 杀获胜'
+ team:'小队空战　·　支持自动/自由选队与自定义人数　·　先 20 杀获胜'
 }
 export function roomClient(api){
- let seat=-1,simSeat=0,isHost=false,gameId=0,ws,active=false,ready=false,rule=false,roomMode='duel',roomLevel=1,paused=-1,count=0,lastSent=0,roundOver=false
+ let seat=-1,simSeat=0,myTeam=0,isHost=false,gameId=0,ws,active=false,ready=false,rule=false,roomMode='duel',roomLevel=1,teamSizes=[4,4],teamHumans=[0,0],paused=-1,count=0,lastSent=0,roundOver=false
  let pending=null,events=[],previous=[],received=0
  function send(m){if(ws?.readyState===1)ws.send(JSON.stringify({...m,gameId}))}
  function countdown(n){
@@ -24,11 +24,24 @@ export function roomClient(api){
   $('cannonRule').disabled=!isHost
   $('level').disabled=!isHost
   $('level').hidden=roomMode==='duel'
-  const sw=$('switchTeam')
-  if(sw){
-   sw.hidden=roomMode!=='team'
-   sw.disabled=ready
-   sw.textContent=(seat%2===0?'当前：蓝队':'当前：红队')+'　·　切换队伍'
+  const bar=$('teamBar')
+  if(bar){
+   bar.hidden=roomMode!=='team'
+   const [bMax,rMax]=teamSizes,[bNow,rNow]=teamHumans
+   const pickBlue=$('pickBlue'),pickRed=$('pickRed'),pickAuto=$('pickAuto'),blueCap=$('blueCap'),redCap=$('redCap')
+   if(pickBlue){
+    pickBlue.textContent='蓝队 '+bNow+'/'+bMax
+    pickBlue.classList.toggle('active',myTeam===0)
+    pickBlue.disabled=ready||(myTeam!==0&&bNow>=bMax)
+   }
+   if(pickRed){
+    pickRed.textContent='红队 '+rNow+'/'+rMax
+    pickRed.classList.toggle('active',myTeam===1)
+    pickRed.disabled=ready||(myTeam!==1&&rNow>=rMax)
+   }
+   if(pickAuto)pickAuto.disabled=ready
+   if(blueCap){blueCap.hidden=!isHost;blueCap.textContent='蓝额 '+bMax+'人'}
+   if(redCap){redCap.hidden=!isHost;redCap.textContent='红额 '+rMax+'人'}
   }
   for(const btn of $('choices').children){
    const m=btn.id==='duel'?'duel':btn.dataset.mode
@@ -50,6 +63,7 @@ export function roomClient(api){
    const msg=JSON.parse(e.data)
    if(msg.type==='seat'){
     seat=msg.seat;isHost=msg.host??(seat===0)
+    if(msg.team===0||msg.team===1)myTeam=msg.team
     syncRoomControls()
     return
    }
@@ -57,8 +71,19 @@ export function roomClient(api){
     if(active||roundOver)showLobby()
     roomMode=msg.mode||'duel'
     roomLevel=msg.level??1
+    if(Array.isArray(msg.teamSizes)&&msg.teamSizes.length===2)teamSizes=[msg.teamSizes[0],msg.teamSizes[1]]
+    if(Array.isArray(msg.teams)&&(msg.teams[seat]===0||msg.teams[seat]===1))myTeam=msg.teams[seat]
+    let bNow=0,rNow=0
+    if(Array.isArray(msg.present)){
+     for(let idx=0;idx<msg.present.length;idx++){
+      if(!msg.present[idx])continue
+      const t=Array.isArray(msg.teams)?msg.teams[idx]:(idx%2)
+      if(t===0)bNow++;else rNow++
+     }
+    }
+    teamHumans=[bNow,rNow]
     ready=Boolean(msg.ready[seat]);rule=Boolean(msg.unlimited)
-    api.roomState?.({mode:roomMode,level:roomLevel,unlimited:rule})
+    api.roomState?.({mode:roomMode,level:roomLevel,unlimited:rule,teamSizes})
     api.rule(rule)
     syncRoomControls()
     const total=msg.present.filter(Boolean).length
@@ -69,8 +94,11 @@ export function roomClient(api){
      const peer=1-seat
      const other=!msg.present[peer]?'等待对方加入':msg.ready[peer]?fleet[msg.planes[peer]].name+' 已准备':'对方正在选机'
      summary=(isHost?'P1 · 房主':'P2 · 挑战者')+'　/　'+other
+    }else if(roomMode==='team'){
+     const role=(isHost?'房主':'玩家')+' P'+(seat+1)+(myTeam===0?' · 蓝队':' · 红队')
+     summary=role+'　/　'+teamSizes[0]+'V'+teamSizes[1]+'（蓝 '+bNow+'/'+teamSizes[0]+' · 红 '+rNow+'/'+teamSizes[1]+'，已准备 '+readyCount+'/'+total+(total<2?'，至少 2 人可开局':'')+'）'
     }else{
-     const role=(isHost?'房主':'玩家')+' P'+(seat+1)+(roomMode==='team'?(seat%2===0?' · 蓝队':' · 红队'):'')
+     const role=(isHost?'房主':'玩家')+' P'+(seat+1)
      summary=role+'　/　房间 '+total+'/'+cap+' 人（已准备 '+readyCount+'/'+total+(total<2?'，至少 2 人可开局':'')+'）'
     }
     $('play').disabled=false;$('play').textContent=ready?'取消准备':'准备起飞'
@@ -168,10 +196,13 @@ export function roomClient(api){
  return {
   get active(){return active},get ready(){return ready},get unlimited(){return rule},
   get mode(){return roomMode},get level(){return roomLevel},get host(){return isHost},
+  get teamSizes(){return [...teamSizes]},
   get waiting(){return paused>=0&&paused!==seat},
   setRule(){if(isHost&&!active)send({type:'rule',unlimited:!rule})},
   setMode(next){if(isHost&&!active&&['duel','solo','team'].includes(next))send({type:'mode',mode:next})},
   setLevel(next){if(isHost&&!active)send({type:'level',level:next})},
+  setTeam(target){if(!active&&roomMode==='team'&&!ready)send({type:'side',team:target})},
+  setTeamSizes(blue,red){if(isHost&&!active&&roomMode==='team')send({type:'teamSizes',blue,red})},
   switchSide(){if(!active&&roomMode==='team'&&!ready)send({type:'side'})},
   prepare(plane){if(seat<0){$('play').disabled=true;connect()}else send({type:'ready',ready:!ready,plane})},
   pause(){if(active&&!roundOver&&paused<0)send({type:'pause'})},
