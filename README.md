@@ -4,6 +4,8 @@
 
 **[下载完整版 ZIP · 单机和局域网联机](https://github.com/1cupwater/qinghai-bay/releases/latest/download/Qinghai-Bay.zip)**　　[下载单机 HTML · 直接试玩](https://github.com/1cupwater/qinghai-bay/releases/latest/download/Qinghai-Bay.html)　　[版本记录](https://github.com/1cupwater/qinghai-bay/releases)
 
+**[下载音乐测试版 HTML](https://github.com/1cupwater/qinghai-bay/releases/download/v1.4.0-music.1/Qinghai-Bay-Music.html)**　[查看配乐设置](#音乐测试版)　·　支持一次导入两首本地音乐，独立于正式版。
+
 单机只需要电脑、键鼠和支持 WebGL 2 的浏览器。下载 HTML 后直接打开即可。如果下载的是 ZIP，先全部解压，再双击 **晴海湾.html**。第一次玩，建议先去**自由飞行**练转向和滚转，想直接开打就选**自由混战**，把难度调到「休闲」。
 
 ![晴海湾游戏内的日落、海湾与加力飞行](docs/flight.jpg)
@@ -97,6 +99,17 @@
 画质默认自动调节。飞行中可看左上角帧率。如果加力没反应，在「操控与声音 → 飞行」直接按 Shift 测试输入，或使用屏幕左侧标注的备用键。
 
 [完整飞行手册](PLAY.txt) · [局域网说明](SESSION.md)
+
+## 音乐测试版
+
+下载并打开上方的音乐测试版，进入「操控与声音 → 音乐选择」，点击「同时导入两首」。选好本机音频，核对曲目后点「保存设置」。也可以按模式逐首选择自己的配乐。音频仅保存在当前浏览器。
+
+| 场景 | 导入两首指定曲目后的默认配乐 |
+| --- | --- |
+| 机库大厅、自由飞行 | Else《Ambre》 |
+| 自由混战、小队空战、穿越计时、狗斗 | Elliot Malik《Buckshot Roulette》 |
+
+通过文件名识别曲目，请保留歌名。交换对局配乐后，大厅仍优先播放《Ambre》。公开版不附带以上两首录音，未导入时使用游戏内置配乐。若浏览器拦截自动播放，点击大厅或按键即可启动音乐。
 
 ## 技术与开发
 

@@ -4,6 +4,7 @@
   "description": "晴海湾 | QINGHAI BAY",
   "scripts": {
     "build": "node build.cjs",
+    "build:music": "node build.cjs --music-test",
     "test": "node physics.cjs && node simtest.cjs && node racetest.cjs && node goldtest.cjs && node sessiontest.cjs"
   },
   "keywords": [],

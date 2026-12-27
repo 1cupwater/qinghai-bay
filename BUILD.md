@@ -16,6 +16,10 @@ npm test
 
 构建还会生成「晴海湾-房间.cjs」与「晴海湾-双人开房.cmd」。在 Windows 上将这两个文件和 HTML 放在同一目录，双击开房脚本。房主需要 Node.js 20 或更新版本，访客只需浏览器。开房脚本通过 PATH 查找 node。ws 模块与许可已经随 CJS 打包。
 
+## 音乐测试版
+
+在 work 目录运行 `npm run build:music`，成品为 `../outputs/Qinghai-Bay-Music.html`。该命令仅构建单机测试版，保留稳定版文件。使用 `node musictest.cjs` 验证双曲导入和大厅音乐切换。传入 `--firefox` 可同时验证 Firefox，浏览器安装方法见下文。自动化测试默认只使用仓库自带的两段音频模拟本地选曲。
+
 ## 从哪里改
 
 - index.html 与 main.js 负责入口、输入、相机、摄影和音频。
