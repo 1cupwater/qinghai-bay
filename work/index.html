@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>晴海湾 │ QINGHAI BAY</title>
+<style>
+*{box-sizing:border-box;user-select:none}html,body{margin:0;background:#1e2645;color:#fff;overflow:hidden;height:100%;font:16px "Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}canvas,section{position:fixed;inset:0;width:100%;height:100%}#hud{pointer-events:none}button{cursor:pointer;color:inherit;border:none;font:inherit;background:none}button:focus-visible{outline:2px solid white}#menu{background:linear-gradient(90deg,#15112769,transparent 56%),linear-gradient(0deg,#0914299e,transparent 45%);text-shadow:0 2px 16px #19152c55}
+header,footer{position:absolute;left:4.3vw;right:4.3vw;display:flex;align-items:center;justify-content:space-between;gap:20px}header{top:5.5vh}footer{bottom:4.5vh;font-size:13px;color:#fffc}b,.mono{font:bold italic 15px Arial,sans-serif;letter-spacing:2px}.wing{display:inline-block;width:39px;height:18px;vertical-align:middle;margin-right:13px;background:linear-gradient(150deg,white 40%,#ffc470);clip-path:polygon(0 10%,100% 0,72% 35%,24% 36%,32% 48%,65% 48%,46% 72%,41% 72%,46% 84%,38% 100%)}
+#home{position:absolute;top:50%;left:7%;transform:translateY(-45%)}h1{font-size:clamp(44px,6.8vw,124px);transform:skew(-10deg);margin:0 0 .2em -.05em;letter-spacing:-.05em;font-weight:1000;line-height:1.25;text-shadow:0 4px 0 #3e274030,0 14px 44px #140c2944;-webkit-text-stroke:.025em white}
+.en{font:1000 italic clamp(20px,2.2vw,41px) Arial;letter-spacing:.23em;display:flex;align-items:center;gap:14px}.en:after{display:block;content:'';height:5px;background:repeating-linear-gradient(115deg,#ff9a43 0 9px,transparent 9px 12px);width:2.5em}
+#choices{margin:6vh 0 2.4vh;display:flex;gap:1.55vw}#choices button{padding:7px 0 10px;color:#fffd;border-bottom:3px solid transparent;font-weight:700;font-size:clamp(14px,1.35vw,22px);text-shadow:1px 1px 6px #20162e}#choices button.on,#choices button:hover{color:white;border-color:#ff9d3d}
+#desc{font-size:clamp(13px,1.1vw,18px);letter-spacing:1px;margin-bottom:3.5vh}
+.go{background:linear-gradient(115deg,#ffb550,#ff782d);color:#1f1722;padding:.85em 1.55em;min-width:212px;font-size:clamp(16px,1.35vw,22px);font-weight:900;letter-spacing:.12em;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);transition:.18s}
+.dock{display:flex;gap:2.2vw}#skies,#level{padding:8px 0;font-weight:bold;font-size:14px;letter-spacing:.08em}#skies:hover,#level:hover{color:#ffd6ac}.go:hover{filter:brightness(1.16);transform:translateX(4px)}.go span{margin-left:30px;font:900 italic 17px Arial}.minor{padding:12px 17px;text-shadow:1px 1px 6px #24172f;font-weight:700}.minor:hover{color:#ffc06c}
+#modal{background:#0c142978;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}article{max-height:95vh;overflow:auto;text-align:center;max-width:680px;padding:22px 42px}h2{font-size:clamp(30px,4vw,74px);font-weight:950;transform:skew(-8deg);margin:.25em 0 .4em}#info{line-height:1.85;margin:1.6em 0;font-size:16px}.row{display:flex;align-items:center;justify-content:space-between;gap:35px;padding:4px;border-bottom:1px solid #fff3}.row strong{color:#ffd9ab}.fine{font-size:14px;color:#e6e5fc;margin:15px 0}#modal[hidden],#menu[hidden]{display:none}#mixer{position:fixed;right:4%;top:4%}#mixer button{font-size:13px;padding:9px 13px;margin-left:6px}#snap{position:fixed;bottom:4%;left:50%;transform:translateX(-50%);background:#0c1429ab;border-radius:6px;padding:10px 20px;white-space:nowrap;font-size:14px;pointer-events:none}@media(max-height:770px){#info{margin:9px 0;font-size:14px;line-height:1.5}article{padding:12px 20px}h2{margin:.1em 0}}#msg{position:fixed;bottom:13%;left:50%;transform:translateX(-50%);text-shadow:1px 1px 4px black}
+.row.me{color:#ffb15e;border-bottom-color:#ffba6f}.summary{font-size:14px;margin-bottom:16px;color:#fadbb2}#info{min-width:min(42vw,460px)}@media(max-height:600px){#home{transform:translateY(-48%)}#choices{margin-top:2vh}h1{font-size:46px}#desc{margin-bottom:12px}footer{bottom:2vh}header{top:3vh}}
+footer{align-items:end;bottom:3.4vh}#hangar{align-items:center;display:flex;text-align:center;gap:10px;color:white;text-shadow:0 2px 5px #000b}
+#hangar button{font-size:18px;padding:15px 12px}#hangar button:hover,#route:hover{color:#ffc369}
+#hangar strong{letter-spacing:1.4px;font-size:16px}#spec{margin-top:6px;display:block;font-size:13px;opacity:.94}
+#route{font-size:14px;padding:8px 0;font-weight:bold}#home{max-width:49vw}
+#choices{gap:clamp(14px,2vw,40px)}
+#desc{line-height:1.7;max-width:39vw}
+@media(max-width:960px){#home{max-width:65vw}#desc{max-width:48vw;font-size:13px}#spec{font-size:11px}#hangar strong{font-size:14px}#hangar button{padding:10px 4px}#skies,#level,#route{font-size:12px}}
+@media(max-width:700px){#spec{display:none}#choices button{font-size:12px}.go{min-width:135px}.minor{padding:8px}.go span{margin-left:5px}}
+@media(max-height:650px){#info{margin:9px 0;font-size:14px;line-height:1.45}.fine{margin:5px 0}article{padding:10px 20px}h2{margin:.1em 0}.row{padding:3px}}
+@media(max-width:820px){#mixer button{padding:7px 6px;font-size:12px}header b{font-size:12px}#info{min-width:0}}
+@media(max-width:650px){header b{font-size:0}#mixer button{margin-left:1px}#desc{max-width:60vw}#snap{font-size:11px;padding:8px 5px}}
+#msg{z-index:4;line-height:1.75;text-align:center}
+
+#setup{width:min(810px,95vw);height:min(628px,95vh);padding:clamp(16px,3.5vh,32px) 32px 22px;color:#fffbf3;border:1px solid #fff3;background:linear-gradient(140deg,#222b49fa,#111829fa 80%);box-shadow:0 24px 85px #02091780;border-radius:12px;font-size:15px;color-scheme:dark}
+#setup[open]{display:flex;flex-direction:column}
+#setup::backdrop{background:#0b0e2269;backdrop-filter:blur(8px)}
+.settingsTop,.saveBar,#setup nav,#bindlist>div,#options label{display:flex;align-items:center;justify-content:space-between}
+.settingsTop b{font-size:11px;color:#ffbf79;letter-spacing:.2em}.settingsTop .wing{width:27px;height:14px;margin-right:8px}
+.settingsTop h2{font-size:34px;letter-spacing:.02em;margin:3px 0 0}.settingsTop label,#defaults{color:#c8d2eb}
+#setup select,#bindlist button{background:#303d5b;color:white;border:1px solid #9cb3eb50;padding:9px 13px;border-radius:5px;font:inherit;cursor:pointer}
+#setup nav{margin-top:2vh;border-bottom:1px solid #fff3;justify-content:flex-start;gap:clamp(12px,4vw,45px)}
+#setup nav button{padding:11px 2px;color:#b7c4df;font-weight:bold;border-bottom:3px solid transparent}
+#setup nav [aria-selected=true],#setup nav button:hover{border-color:#ff9942;color:#ffbf79}
+#hint{font-size:14px;color:#fdd6ad;line-height:1.6;padding:14px 0}
+#bindlist:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:38px;align-content:start}
+#bindlist,#options{overflow:auto;flex:1}
+#bindlist>div,#options label{padding:8px 0;border-bottom:1px solid #d6e1ff20;min-height:clamp(43px,6.9vh,58px)}
+#bindlist button{font-weight:bold;font-size:15px;padding:6px 10px;min-width:76px;margin-left:6px;box-shadow:0 2px 0 #131831}
+#bindlist button:hover,#bindlist button.listen{background:#ffb45e;color:#1a1f35}
+#options input{accent-color:#ffa350;width:48%;margin-left:auto}
+#options input[type=checkbox]{width:20px;height:20px;margin-right:0}
+#options output{width:60px;text-align:right;font:bold 16px Arial}
+.saveBar{margin-top:18px;gap:18px}.saveBar .go{font-size:16px;min-width:156px;padding:.78em 1em}
+#defaults{margin-right:auto;padding-left:0}.saveBar button:hover{color:#ffbf79}.saveBar .go:hover{color:#141a2b}
+#catcher{position:fixed;inset:0;cursor:crosshair}
+#settings{padding-left:6px}#modal article{max-width:min(96vw,750px)}
+@media(max-width:860px){#setup{padding:16px;font-size:14px}#bindlist:not([hidden]){column-gap:15px}#bindlist button{min-width:58px}#home{max-width:85vw}.minor{padding:10px 8px}}
+@media(max-width:620px){#bindlist:not([hidden]){grid-template-columns:1fr}.settingsTop h2{font-size:22px}.settingsTop label{font-size:12px}#setup nav{gap:9px;font-size:12px}}
+
+#songs{flex:1;overflow:auto}#songs p{line-height:1.8;color:#c5d2ee;font-size:13px}
+.song,.pair{display:flex;align-items:center;gap:12px;border-bottom:1px solid #fff2;padding:15px 0}.pair{justify-content:space-between;padding-top:4px}
+.song div{flex:1;min-width:0}.song span{display:block;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd1a0;font-size:14px}
+#songs button{font-size:14px;padding:8px 12px;border:1px solid #fff3;border-radius:5px}#songs button:hover{color:#ffc376}
+#songs button:disabled,#saveSetup:disabled{opacity:.38;cursor:default}
+#setup nav{gap:clamp(8px,3vw,38px);flex-wrap:wrap}
+#external{position:fixed;left:4.3vw;top:11vh;font-size:13px;text-shadow:0 1px 4px #141932;pointer-events:none}
+
+#edgeKeys{position:fixed;inset:0;pointer-events:none;color:#fffdf8;font:bold clamp(12px,1.78vh,19px) "Microsoft YaHei",sans-serif;text-shadow:0 1px 2px #101429,0 0 4px #101429;--inset:clamp(12px,2.65vw,60px)}
+#edgeKeys>div{position:absolute;top:46%;transform:translateY(-50%);display:flex;flex-direction:column;gap:.44em}
+#edgeKeys .port{left:0;background:linear-gradient(90deg,#0814318c,#08143173 72%,transparent);padding:1em 3em 1em var(--inset)}
+#edgeKeys .starboard{right:0;background:linear-gradient(-90deg,#0814318c,#08143173 72%,transparent);padding:1em var(--inset) 1em 3em}
+#edgeKeys>div>div{display:flex;gap:.8em;align-items:center;justify-content:space-between;white-space:nowrap}
+#edgeKeys .port>div{flex-direction:row-reverse}
+#edgeKeys .starboard>div:last-child{margin-top:.27em;color:#ffe1b9}
+#edgeKeys kbd{display:inline-flex;justify-content:center;align-items:center;min-width:1.82em;height:1.73em;padding:0 .44em;font:700 1em Arial,"Microsoft YaHei",sans-serif;vertical-align:middle;background:#121d36c9;border:1px solid #ffffff94;border-radius:.34em;box-shadow:0 2px 0 #0c153977;transition:background .08s,color .08s}
+#edgeKeys kbd+kbd{margin-left:.24em}
+#edgeKeys kbd.held{color:#241833;background:#ffb04d;border-color:#ffe5b8;text-shadow:none;box-shadow:0 0 .7em #ff9a3470}
+#hintSwitch{display:flex;align-items:center;gap:8px;color:#fff3df;font-weight:700;cursor:pointer}
+#hints{width:18px;height:18px;accent-color:#ffab4f;margin:0}
+#hintSwitch small{border:1px solid #ffffff61;border-radius:4px;padding:2px 6px;color:#ffbd78}
+#hintSwitch{margin-right:auto}#defaults{margin-right:0}
+
+@media(max-width:720px){#hintSwitch small{display:none}.saveBar{gap:10px;flex-wrap:wrap}.saveBar .go{min-width:105px}}
+@media(max-height:530px){#edgeKeys{font-size:11px}#edgeKeys>div{gap:.28em;top:47%}}
+
+#options label{min-height:clamp(38px,5.6vh,49px);padding:5px 0}
+#cannonRule{color:#fff;font-weight:bold;font-size:14px;padding:7px 11px;border:1px solid #fff6;border-radius:6px;background:#1823426b}
+#cannonRule[aria-pressed=true]{color:#ffe4ab;background:#4029199e;border-color:#ffb452}#cannonRule:hover{color:#ffbf79}
+#unlimitedSwitch{display:flex;gap:8px;align-items:center;cursor:pointer;color:#fff3df;font-weight:bold;margin-right:auto}
+#unlimited{accent-color:#ffac47;height:18px;width:18px;margin:0}
+#unlimitedNote{display:block;font-weight:400;color:#c8d2eb;font-size:12px;margin-top:2px}
+#unlimited:checked+span small{color:#ffc279}
+@media(max-width:885px){.saveBar{gap:9px}.saveBar .go{min-width:115px}#hintSwitch small{display:none}#cannonRule{font-size:12px;padding:6px}.dock{gap:12px}}
+@media(max-width:750px){.saveBar{flex-wrap:wrap}#spec{display:none}#cannonRule{padding:4px}}
+#choices{white-space:nowrap;gap:clamp(12px,1.6vw,34px)}#choices #duel{color:#ffd292}
+#roomGuide{width:min(520px,93vw);padding:29px 34px;background:#151f38f7;color:white;border:1px solid #ffffff40;border-radius:14px}
+#roomGuide h2{font-size:35px}#roomGuide b{color:#ffb264}#roomGuide p{line-height:1.9}#roomGuide::backdrop{background:#08132c88;backdrop-filter:blur(6px)}
+.inRoom #choices [data-mode],.inRoom #level,.inRoom #skies,.inRoom #unlimitedSwitch{display:none}
+.inRoom #home{transform:translateY(-48%)}.inRoom h1{font-size:clamp(44px,5.6vw,96px)}.inRoom #duel{pointer-events:none;border-color:#fba343}.inRoom #choices{margin:3vh 0 1.5vh}.inRoom #desc{white-space:pre-line;font-size:clamp(13px,1.25vw,20px);margin:1.6vh 0 2.2vh;text-shadow:0 1px 4px #102038}
+#invite:not([hidden]){display:flex;width:min(46vw,510px);background:#101b36bc;border-radius:6px;border:1px solid #fff6;padding:6px}
+#inviteUrl{user-select:text;background:none;min-width:0;width:100%;font:14px Consolas,monospace;color:white;border:0;padding:5px}
+#copyInvite{white-space:nowrap;color:#ffcf89;font-weight:bold;font-size:14px}
+.inRoom button:disabled{opacity:.66;cursor:default}
+#countdown{position:fixed;pointer-events:none;top:23%;left:50%;transform:translateX(-50%) skew(-7deg);color:#fff4cf;font-size:clamp(24px,3vw,48px);font-weight:900;text-shadow:0 2px 6px #0a173e}
+#roomGuide{width:min(540px,93vw);background:linear-gradient(125deg,#273655fa,#101932fa);box-shadow:0 24px 90px #08112a99}
+#roomGuide h2{margin:16px 0 8px}
+#roomGuide p{margin:0 0 15px;font-size:15px;color:#deebff}
+#closeDog{position:absolute;right:18px;top:14px;font-size:26px;color:#dbe6f7;padding:4px 10px}
+.duelOption{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;width:100%;margin-top:12px;background:#ffffff0b;border:1px solid #c3d7ff56;padding:17px 20px;border-radius:8px;gap:6px 12px;transition:.16s}
+.duelOption strong{font-size:20px}.duelOption small{color:#cbd9ee;font-size:14px}.duelOption span{grid-area:1/2/3/3;font:italic 900 17px Arial;color:#ffc076}
+.duelOption:hover,.duelOption:focus-visible{border-color:#ffb05b;background:#ffaf421a}
+#lanHelp strong{color:#ffca86}#lanBack{padding-left:0}
+</style></head>
+<body>
+<canvas id="screen"></canvas><canvas id="hud"></canvas><aside id="edgeKeys" hidden aria-label="键位提示"><div class="port"></div><div class="starboard"></div></aside>
+<section id="menu"><header><b><i class="wing"></i><span id="num">07</span> &nbsp; / &nbsp; FLIGHT CLUB　·　1.4</b></header>
+<div id="external" hidden></div><div id="home"><h1>晴海湾</h1><div class="en">QINGHAI BAY</div>
+<div id="choices"><button data-mode="solo" class="on">自由混战</button><button data-mode="team">小队空战</button><button data-mode="race">穿越计时</button><button data-mode="free">自由飞行</button><button id="duel">1V1 狗斗</button></div>
+<div id="invite" hidden><input id="inviteUrl" aria-label="朋友的加入地址" readonly><button id="copyInvite">复制邀请</button></div>
+<div id="desc">8 架战机同场角逐，率先击落 10 架获胜。</div>
+<button class="go" id="play">立即起飞 <span>❯❯</span></button><button class="minor" id="guide">操作指南</button><button id="settings" class="minor">操控与声音</button></div>
+<footer><div class="dock"><button id="skies" title="T 切换天空">晴海湾　/　<span id="tone">橘色落日</span>　❯</button><button id="level">难度　/　<span>标准</span>　❯</button><button id="cannonRule" aria-pressed="false" title="全场航炮无需冷却，所有战机耐久提升 50%">无限航炮　关</button><button id="route" hidden>赛道　/　<span>灯塔环线</span>　❯</button></div><div id="hangar"><button id="previous" aria-label="上一架">❮</button><div><strong id="pilot">白羽 07　 /　均衡型</strong><small id="spec"></small></div><button id="next" aria-label="下一架">❯</button></div></footer></section>
+<section hidden id="modal"><article><b>Q I N G H A I　 /　 B A Y</b><h2 id="title"></h2><div id="info"></div><button class="go" id="resume"></button><button class="minor" id="pauseSettings">操控与声音</button><button class="minor" id="retry">重新起飞</button><button class="minor" id="back">返回主界面</button></article></section>
+<aside id="mixer"><button id="quality" class="minor" title="自动画质根据飞行帧率调整 3D 分辨率，点击可切换固定档位">画质　自动　❯</button><button id="music" class="minor">配乐 开　/ N</button><button id="sound" class="minor">声音 开　/ M</button></aside><audio id="score" loop></audio><div id="snap" hidden>定格摄影　 /　移动鼠标环视　·　滚轮变焦　·　T 天空　·　X 保存　·　P 提示　·　V 返回</div><div id="msg">准备晴海湾…</div>
+<div id="countdown" hidden></div>
+<dialog id="roomGuide" aria-label="选择狗斗对手"><b>QINGHAI BAY　/　1 VS 1</b><button id="closeDog" aria-label="关闭">×</button>
+<div id="duelChoice"><h2>选择对手</h2><p>两架战机，各一条命。击落对方就赢，坠毁也会输。</p>
+<button class="duelOption" id="duelAI"><strong>人机单挑</strong><small>离线可玩，返回机库选机和难度</small><span>AI　❯</span></button>
+<button class="duelOption" id="duelLAN"><strong>真人联机</strong><small>同一局域网，查看开房和加入方法</small><span>LAN　❯</span></button></div>
+<div id="lanHelp" hidden><h2>真人联机</h2><p>两台电脑连入同一局域网，使用完整版游戏包。</p>
+<p><strong>房主</strong>　安装 Node.js 20 或更新版本，解压游戏包后双击「晴海湾-双人开房.cmd」。在新页面点「复制邀请」，把访客地址发给朋友。</p>
+<p><strong>朋友</strong>　用浏览器打开收到的地址。两人选好战机，分别点击「准备起飞」。</p>
+<p>对战中保持开房窗口运行。任意一方坠毁，本局结束。</p><button class="minor" id="lanBack">‹　重新选择对手</button></div></dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+<div class="settingsTop"><div><b><i class="wing"></i>FLIGHT CONFIG</b><h2 id="setupTitle">操控与声音</h2></div>
+<label>键位预设　<select id="layout"><option value="0">经典 · 鼠标转向</option><option value="1">WASD 转向</option><option value="-1" disabled>自定义</option></select></label></div>
+<nav role="tablist"><button data-tab role="tab">飞行</button><button data-tab role="tab">作战与计时</button><button data-tab role="tab">镜头与系统</button><button data-tab role="tab">声音与手感</button><button data-tab role="tab">本地音乐</button></nav>
+<div id="hint" role="status"></div><div id="bindlist"></div>
+<div id="options" hidden>
+<label>背景配乐<select id="mix"><option value="auto">跟随模式</option><option value="both">两首轮播</option><option value="action">固定 · 空战曲</option><option value="calm">固定 · 飞行曲</option></select></label>
+<label>配乐音量<input type="range" id="volume"><output></output></label>
+<label>音效音量<input type="range" id="effects"><output></output></label>
+<label>加速变焦<input type="range" id="zoom"><output></output></label>
+<label>镜头震动<input type="range" id="motion"><output></output></label>
+<label>鼠标灵敏度<input type="range" id="sensitivity" min="30" max="180"><output></output></label>
+<label>飞行时显示帧率<input type="checkbox" id="showFPS"></label>
+<label>反转鼠标俯仰<input type="checkbox" id="invert"></label>
+</div>
+<div id="songs" hidden><div class="pair"><label>播放方式　<select id="order"><option value="auto">跟随模式</option><option value="both">两首轮播</option><option value="action">固定 · 空战曲</option><option value="calm">固定 · 飞行曲</option></select></label><button id="exchange">⇄　交换曲目</button></div>
+<div class="song"><div><strong>空战与计时</strong><span id="actionName"></span></div>
+<input type="file" id="actionFile" accept=".mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" hidden><button id="actionPick">选择音乐</button><button id="actionPlay">试听</button><button id="actionDrop">移除</button></div>
+<div class="song"><div><strong>自由飞行</strong><span id="calmName"></span></div>
+<input type="file" id="calmFile" accept=".mp3,.m4a,.wav,.flac,.ogg,.aac,.opus" hidden><button id="calmPick">选择音乐</button><button id="calmPlay">试听</button><button id="calmDrop">移除</button></div>
+<p>支持 MP3、WAV、FLAC 等浏览器能播放的音频。保存后只在当前浏览器保留副本，不上传。<br>如使用其他播放器，请按 N 关闭游戏内的配乐。</p></div>
+<div class="saveBar"><label id="hintSwitch"><input type="checkbox" id="hints">屏幕边缘键位提示<small id="hintKey"></small></label><label id="unlimitedSwitch" title="空战生效，所有战机持续射击不会过热，耐久提高 50%"><input type="checkbox" id="unlimited"><span>无限航炮<small id="unlimitedNote"></small></span></label><button id="defaults">恢复默认</button><button id="cancelSetup">取消</button><button id="saveSetup" class="go">保存设置</button></div>
+<div id="catcher" hidden></div>
+</dialog>
+<!--bundle-->
+</body></html>

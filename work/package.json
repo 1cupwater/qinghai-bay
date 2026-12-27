@@ -1,0 +1,19 @@
+{
+  "name": "qinghai-bay",
+  "version": "1.4.0",
+  "description": "晴海湾 | QINGHAI BAY",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node physics.cjs && node simtest.cjs && node racetest.cjs && node goldtest.cjs && node sessiontest.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.170.0",
+    "ws": "8.23.1"
+  },
+  "private": true
+}
