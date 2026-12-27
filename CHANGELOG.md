@@ -2,7 +2,9 @@
 
 本文档按时间倒序记录《晴海湾》（ClearBay Studio · `clearbay-studio/qinghai-bay`）的提交变更与版本演进，供协作者快速了解当前行为、已回退改动与验证状态。
 
-## 未发版 / `main`（2026-12-27）
+## v1.6.0（2026-12-27）
+
+- **正式版发布与首页焕新**：版本号升至 `1.6.0`（含大厅角标 `FLIGHT CLUB · 1.6`）；`work/build.cjs` 新增 `--builtin-music` 开关与 `npm run build:release` 脚本，确保公开版发行包仅内嵌内置《破空》《晚霞》配乐（不带本机自选配乐）；重拍 `docs/` 下全部 6 张 v1.6 实机截图，升级 `docs/download.svg`（带 `v1.6` 标签）并重构 `README.md` 展示「v1.6 新亮点」、快捷下载栏及五种天色 / 多模式联机说明。
 
 - `58b50dc` **输入与操控修复**：修复 `Alt` 按住环视（飞行中阻止浏览器菜单抢焦点、兼容 `AltLeft` / `AltRight` / `AltGraph` 与修饰键状态恢复、环视与 `WASD` 转向解耦、顶部显示「环视中 · 移动鼠标观察」）；在 `work/combat.test.mjs` 新增 `Alt` 识别及 `K` / `U` 不触发加速回归测试。
 - `b6a92e7` **视觉精准回退**：回退 `65509d3` 中的天空日晕、远山灰雾与海面着色改动（`work/weather.js`、`work/world.js`），恢复原版天空 / 远山 / 海面质感；保留轻量化通透 HUD 与全战机三渲二。

@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="208" height="54" viewBox="0 0 208 54" role="img" aria-label="下载游戏">
-  <rect x=".5" y=".5" width="207" height="53" rx="10" fill="#ffb15d" stroke="#e28c36"/>
-  <path d="M38 15v16m-7-7 7 7 7-7m-17 8v6h20v-6" fill="none" stroke="#12213a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="64" y="35" font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="bold" letter-spacing="2" fill="#12213a">下载游戏</text>
-  <path d="M180 12h5l-11 30h-5zm9 0h3l-11 30h-3z" fill="#12213a" opacity=".28"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="54" viewBox="0 0 272 54" role="img" aria-label="下载游戏 v1.6">
+  <rect x=".5" y=".5" width="271" height="53" rx="10" fill="#ffb15d" stroke="#e28c36"/>
+  <path d="M34 15v16m-7-7 7 7 7-7m-17 8v6h20v-6" fill="none" stroke="#12213a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="58" y="35" font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="bold" letter-spacing="2" fill="#12213a">下载游戏</text>
+  <rect x="166" y="14" width="60" height="26" rx="6" fill="#12213a"/>
+  <text x="196" y="32" text-anchor="middle" font-family="Arial,Microsoft YaHei,sans-serif" font-size="15" font-weight="bold" letter-spacing="0.5" fill="#ffdfae">v1.6</text>
+  <path d="M246 12h5l-11 30h-5zm9 0h3l-11 30h-3z" fill="#12213a" opacity=".28"/>
 </svg>

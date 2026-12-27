@@ -1,6 +1,7 @@
 const fs=require('fs'),path=require('path'),esbuild=require('esbuild')
 const html=fs.readFileSync('index.html','utf8')
-const customAction=fs.existsSync('custom-action.mp3'),customCalm=fs.existsSync('custom-calm.mp3')
+const builtinOnly=process.env.QINGHAI_BUILTIN_MUSIC==='1'||process.argv.includes('--builtin-music')
+const customAction=!builtinOnly&&fs.existsSync('custom-action.mp3'),customCalm=!builtinOnly&&fs.existsSync('custom-calm.mp3')
 const customMusicPlugin={
  name:'custom-music',
  setup(build){

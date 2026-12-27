@@ -1,9 +1,10 @@
 {
   "name": "qinghai-bay",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "晴海湾 | QINGHAI BAY",
   "scripts": {
     "build": "node build.cjs",
+    "build:release": "node build.cjs --builtin-music",
     "test": "node physics.cjs && node simtest.cjs && node racetest.cjs && node goldtest.cjs && node sessiontest.cjs && node combat.test.mjs && node multimode.test.cjs"
   },
   "keywords": [],

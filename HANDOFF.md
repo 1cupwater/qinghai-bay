@@ -1,4 +1,4 @@
-# 接力记录 · main（v1.5 后续开发）
+# 接力记录 · main（v1.6.0）
 
 仓库地址：https://github.com/clearbay-studio/qinghai-bay（完整按时间倒序提交变更见 [CHANGELOG.md](CHANGELOG.md)）。
 
@@ -8,6 +8,7 @@
 
 ## 最近改动
 
+- **v1.6.0 正式版发布与 README 焕新**：版本号升至 `1.6.0`（`work/package.json`、`work/package-lock.json`、`work/index.html`）；新增 `work/build.cjs --builtin-music` 与 `npm run build:release`，保证公开版 `Qinghai-Bay.zip` / `Qinghai-Bay.html` 仅内嵌内置配乐（本机 `work/custom-*.mp3` 保留不受影响）；重拍 `docs/` 6 张 v1.6 实机截图并更新 `docs/download.svg`、`README.md` 与 `PLAY.txt`。
 - `58b50dc`：修复 `Alt` 按住环视（飞行中阻止浏览器菜单抢焦点、兼容 `AltLeft` / `AltRight` / `AltGraph` 与修饰键恢复、环视与 `WASD` 转向解耦、顶部显示「环视中 · 移动鼠标观察」），并在 `work/combat.test.mjs` 新增 `Alt` 识别及 `K` / `U` 不触发加速回归测试。
 - `b6a92e7`：精准回退 `65509d3` 中的天空日晕、远山灰雾与海面着色改动，恢复原版天空 / 远山 / 海面质感，保留轻量化通透 HUD 与全战机三渲二。
 - `65509d3`：全战机统一三渲二材质并轻量化 HUD（天空 / 海面 / 远山部分已在 `b6a92e7` 回退）。
@@ -20,6 +21,7 @@
 
 ## 已验证和待核实
 
+- 已通过 `npm run build:release` 生成不含本机自选配乐的公开版 `outputs/晴海湾.html`（仅内嵌《破空》《晚霞》）并打入 `outputs/Qinghai-Bay.zip` 发布至 GitHub Release `v1.6.0`；全部 6 张 `docs/` 截图已在无头 Chromium 149 下重拍并人工复核。
 - `npm test` 现覆盖全部 7 组自动化测试：`physics.cjs`、`simtest.cjs`、`racetest.cjs`、`goldtest.cjs`、`sessiontest.cjs`、`combat.test.mjs`、`multimode.test.cjs`（已通过）。
 - `combat.test.mjs` 覆盖 4AAM 齐射、高 G 急转、动态昼夜相位、`Alt` 键位识别、旧键位迁移及 `K` / `U` 不触发加速回归；`multimode.test.cjs` 覆盖多人混战、自由 / 自动选队、自定义 2v3 名额、缩减上限重平衡与 `duel` 第 3 人 `4003` 拒连。
 - 待用户本机确认：旧浏览器存档里 `K` / `U` 的实际键位绑定（源码与自动测试已确认默认配置下不会触发加速或加力）。
